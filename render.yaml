@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: panneau-de-marque
+    runtime: node
+    plan: free            # passez à "starter" pour qu'il ne s'endorme jamais
+    buildCommand: echo "pas de build"
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: ADMIN_PIN
+        sync: false       # Render vous demandera la valeur à la création

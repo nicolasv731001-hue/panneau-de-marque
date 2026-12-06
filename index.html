@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Score en direct</title>
+<link rel="stylesheet" href="/board.css">
+</head>
+<body>
+<div id="board"></div>
+<div class="conn" id="conn"><i></i><span>Connexion…</span></div>
+<script src="/live.js"></script>
+<script>
+  const board = Live.mountBoard(document.getElementById('board'), { logCount: 15 });
+  board.render(null);
+  const conn = document.getElementById('conn');
+  Live.connect(
+    (state) => board.render(state),
+    (ok) => { conn.classList.toggle('ok', ok); conn.lastChild.textContent = ok ? 'En direct' : 'Reconnexion…'; }
+  );
+  setInterval(board.tick, 250);
+</script>
+</body>
+</html>

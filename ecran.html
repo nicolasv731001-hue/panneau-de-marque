@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran de projection</title>
+<link rel="stylesheet" href="/board.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="ecran">
+<div class="e-wrap">
+  <div id="board"></div>
+  <aside class="e-side">
+    <h2>📱 Suivez le match<br>en direct</h2>
+    <div id="qr"></div>
+    <div>Scannez le QR code</div>
+    <div class="e-url" id="url"></div>
+  </aside>
+</div>
+<div class="e-btns">
+  <button id="snd">🔇 Son désactivé</button>
+  <button id="fs">⛶ Plein écran</button>
+</div>
+<script src="/live.js"></script>
+<script>
+  let soundOn = false;
+  const board = Live.mountBoard(document.getElementById('board'), { logCount: 6, sound: () => soundOn });
+  board.render(null);
+  Live.connect((state) => board.render(state));
+  setInterval(board.tick, 250);
+
+  const publicUrl = location.origin + '/';
+  Live.qr(document.getElementById('qr'), publicUrl, 260);
+  document.getElementById('url').textContent = publicUrl.replace(/^https?:\/\//, '');
+
+  document.getElementById('snd').onclick = (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '🔊 Son activé' : '🔇 Son désactivé';
+  };
+  const goFs = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  document.getElementById('fs').onclick = goFs;
+  document.addEventListener('dblclick', goFs);
+</script>
+</body>
+</html>

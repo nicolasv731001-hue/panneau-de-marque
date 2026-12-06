@@ -1,0 +1,179 @@
+'use strict';
+/**
+ * Panneau de marque en direct — serveur sans dépendance (Node >= 18).
+ *
+ *  /          page publique (spectateurs, via QR code)
+ *  /ecran     écran de projection (2e écran de l'animateur)
+ *  /admin     console de l'animateur (protégée par ADMIN_PIN)
+ *  /health    sonde de santé
+ *
+ * Le temps réel passe par Server-Sent Events (/api/stream).
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 3000;
+const ADMIN_PIN = process.env.ADMIN_PIN || '1234';
+const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
+const PUBLIC_DIR = __dirname; // tous les fichiers sont dans le même dossier
+const KEEPALIVE_MS = 10 * 60 * 1000; // Render free s'endort après 15 min sans requête
+const SELF_URL = process.env.RENDER_EXTERNAL_URL || process.env.SELF_URL || '';
+
+if (ADMIN_PIN === '1234') {
+  console.warn('⚠️  ADMIN_PIN par défaut (1234) : définissez la variable ADMIN_PIN en production.');
+}
+
+let state = null;
+let rev = 0;
+const clients = new Set();
+
+try {
+  const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  state = saved.state || null;
+  rev = saved.rev || 0;
+} catch (_) { /* premier démarrage */ }
+
+/* ---------- utilitaires ---------- */
+const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
+const pinOk = (req) => crypto.timingSafeEqual(sha(req.headers['x-pin'] || ''), sha(ADMIN_PIN));
+
+const json = (res, code, obj) => {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+};
+
+// anti brute-force sur le PIN
+const fails = new Map();
+const FAIL_WINDOW = 10 * 60 * 1000;
+function auth(req, res) {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  let f = fails.get(ip);
+  if (f && Date.now() > f.t + FAIL_WINDOW) { fails.delete(ip); f = null; }
+  if (f && f.n >= 10) { json(res, 429, { error: 'Trop de tentatives, réessayez plus tard.' }); return false; }
+  if (pinOk(req)) { fails.delete(ip); return true; }
+  f = f || { n: 0, t: 0 };
+  f.n++; f.t = Date.now(); fails.set(ip, f);
+  json(res, 401, { error: 'PIN incorrect' });
+  return false;
+}
+
+function readBody(req, limit = 256 * 1024) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > limit) { reject(new Error('Corps trop gros')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+/* ---------- diffusion ---------- */
+const payload = () => JSON.stringify({ state, rev, now: Date.now() });
+function broadcast() {
+  const msg = 'data: ' + payload() + '\n\n';
+  for (const c of clients) c.write(msg);
+}
+// Re-synchronise l'horloge des clients et garde les connexions ouvertes
+setInterval(() => { if (clients.size) broadcast(); }, 20000).unref();
+
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+      fs.writeFileSync(DATA_FILE, JSON.stringify({ state, rev }));
+    } catch (_) { /* disque éphémère : on ignore */ }
+  }, 500);
+}
+
+/* ---------- maintien en éveil tant que le panneau est allumé ---------- */
+let keepTimer = null;
+function updateKeepAlive() {
+  const wanted = !!(state && state.active);
+  if (wanted && !keepTimer && SELF_URL) {
+    keepTimer = setInterval(() => { fetch(SELF_URL.replace(/\/$/, '') + '/health').catch(() => {}); }, KEEPALIVE_MS);
+    console.log('Keep-alive activé (panneau allumé)');
+  } else if (!wanted && keepTimer) {
+    clearInterval(keepTimer); keepTimer = null;
+    console.log('Keep-alive coupé (panneau éteint) : le service pourra se mettre en veille');
+  }
+}
+updateKeepAlive();
+
+/* ---------- fichiers statiques ---------- */
+const STATIC = {
+  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/ecran': ['ecran.html', 'text/html; charset=utf-8'],
+  '/admin': ['admin.html', 'text/html; charset=utf-8'],
+  '/live.js': ['live.js', 'application/javascript; charset=utf-8'],
+  '/board.css': ['board.css', 'text/css; charset=utf-8'],
+};
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname.replace(/\/+$/, '') || '/';
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
+
+  try {
+    if (req.method === 'GET' && p === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+
+    if (req.method === 'GET' && p === '/api/state') return json(res, 200, { state, rev, now: Date.now() });
+
+    if (req.method === 'GET' && p === '/api/stream') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.write('retry: 2000\n\n');
+      res.write('data: ' + payload() + '\n\n');
+      clients.add(res);
+      req.on('close', () => clients.delete(res));
+      return;
+    }
+
+    if (req.method === 'POST' && p === '/api/login') { if (!auth(req, res)) return; return json(res, 200, { ok: true }); }
+    if (req.method === 'POST' && p === '/api/ping') { if (!auth(req, res)) return; res.writeHead(204); return res.end(); }
+
+    if (req.method === 'POST' && p === '/api/state') {
+      if (!auth(req, res)) return;
+      let body;
+      try { body = JSON.parse(await readBody(req)); } catch (_) { return json(res, 400, { error: 'JSON invalide' }); }
+      const s = body && body.state;
+      if (!s || typeof s !== 'object' || Array.isArray(s) || !s.teams || !s.score || !s.clock) {
+        return json(res, 400, { error: 'État invalide' });
+      }
+      state = s; rev++;
+      broadcast(); save(); updateKeepAlive();
+      return json(res, 200, { ok: true, rev });
+    }
+
+    if (req.method === 'GET' && STATIC[p]) {
+      const [file, type] = STATIC[p];
+      const headers = { 'Content-Type': type, 'Cache-Control': 'no-cache' };
+      if (p === '/admin') { headers['Cache-Control'] = 'no-store'; headers['X-Robots-Tag'] = 'noindex'; }
+      return fs.readFile(path.join(PUBLIC_DIR, file), (err, data) => {
+        if (err) { res.writeHead(404); return res.end('Not found'); }
+        res.writeHead(200, headers); res.end(data);
+      });
+    }
+
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Not found');
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) json(res, 500, { error: 'Erreur serveur' });
+  }
+});
+
+server.listen(PORT, () => console.log(`Panneau de marque sur http://localhost:${PORT}  (admin : /admin)`));
+
+process.on('SIGTERM', () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });
