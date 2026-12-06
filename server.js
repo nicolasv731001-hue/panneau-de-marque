@@ -16,6 +16,7 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '1234';
+const ASSIST_PIN = process.env.ASSIST_PIN || ''; // 2e animateur (facultatif) : sinon le PIN principal est demandé
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'state.json');
 const PUBLIC_DIR = __dirname; // tous les fichiers sont dans le même dossier
 const KEEPALIVE_MS = 10 * 60 * 1000; // Render free s'endort après 15 min sans requête
@@ -27,7 +28,8 @@ if (ADMIN_PIN === '1234') {
 
 let state = null;
 let rev = 0;
-const clients = new Map(); // res -> rôle ('spectator' | 'ecran' | 'admin')
+const clients = new Map(); // res -> rôle ('spectator' | 'ecran' | 'admin' | 'aide')
+let votes = { id: null, counts: [], voters: new Set() }; // sondage du public
 
 try {
   const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
@@ -44,6 +46,14 @@ const json = (res, code, obj) => {
   res.end(JSON.stringify(obj));
 };
 
+const rates = new Map();
+function rateOk(key, max, windowMs) {
+  const now = Date.now(); let r = rates.get(key);
+  if (!r || now > r.t + windowMs) { r = { n: 0, t: now }; rates.set(key, r); }
+  r.n++;
+  if (rates.size > 5000) for (const [k, v] of rates) if (now > v.t + windowMs) rates.delete(k);
+  return r.n <= max;
+}
 // anti brute-force sur le PIN
 const fails = new Map();
 const FAIL_WINDOW = 10 * 60 * 1000;
@@ -59,7 +69,7 @@ function auth(req, res) {
   return false;
 }
 
-function readBody(req, limit = 512 * 1024) {
+function readBody(req, limit = 2 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
     req.on('data', (c) => {
@@ -74,7 +84,10 @@ function readBody(req, limit = 512 * 1024) {
 
 /* ---------- diffusion ---------- */
 const viewerCount = () => { let n = 0; for (const r of clients.values()) if (r === 'spectator') n++; return n; };
-const payload = () => JSON.stringify({ state, rev, now: Date.now(), viewers: viewerCount() });
+const votesOut = () => ({ id: votes.id, counts: votes.counts });
+const payload = () => JSON.stringify({ state, rev, now: Date.now(), viewers: viewerCount(), votes: votesOut() });
+let voteTimer = null;
+function scheduleVotes() { if (voteTimer) return; voteTimer = setTimeout(() => { voteTimer = null; broadcast(); }, 700); }
 function broadcast() {
   const msg = 'data: ' + payload() + '\n\n';
   for (const c of clients.keys()) c.write(msg);
@@ -86,7 +99,7 @@ function scheduleViewers() {
   viewersTimer = setTimeout(() => {
     viewersTimer = null;
     const msg = 'event: viewers\ndata: ' + viewerCount() + '\n\n';
-    for (const [c, role] of clients) if (role !== 'spectator') c.write(msg);
+    for (const c of clients.keys()) c.write(msg);
   }, 1500);
 }
 // Re-synchronise l'horloge des clients et garde les connexions ouvertes
@@ -125,6 +138,8 @@ const STATIC = {
   '/live.js': ['live.js', 'application/javascript; charset=utf-8'],
   '/board.css': ['board.css', 'text/css; charset=utf-8'],
   '/theme.css': ['theme.css', 'text/css; charset=utf-8'],
+  '/aide': ['aide.html', 'text/html; charset=utf-8'],
+  '/admin-extra.js': ['admin-extra.js', 'application/javascript; charset=utf-8'],
 };
 
 const server = http.createServer(async (req, res) => {
@@ -148,7 +163,7 @@ const server = http.createServer(async (req, res) => {
       res.write('retry: 2000\n\n');
       res.write('data: ' + payload() + '\n\n');
       const r = url.searchParams.get('role');
-      clients.set(res, r === 'admin' || r === 'ecran' ? r : 'spectator');
+      clients.set(res, r === 'admin' || r === 'ecran' || r === 'aide' ? r : 'spectator');
       scheduleViewers();
       req.on('close', () => { clients.delete(res); scheduleViewers(); });
       return;
@@ -156,6 +171,36 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && p === '/api/login') { if (!auth(req, res)) return; return json(res, 200, { ok: true }); }
     if (req.method === 'POST' && p === '/api/ping') { if (!auth(req, res)) return; res.writeHead(204); return res.end(); }
+
+    if (req.method === 'POST' && p === '/api/vote') {
+      let b; try { b = JSON.parse(await readBody(req, 2048)); } catch (_) { return json(res, 400, { error: 'JSON invalide' }); }
+      const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      if (!rateOk('vote:' + ip, 40, 60000)) return json(res, 429, { error: 'Trop de votes' });
+      const poll = state && state.poll;
+      if (!poll || !poll.open || String(poll.id) !== String(b.poll) || String(poll.id) !== votes.id) return json(res, 409, { error: 'Sondage fermé' });
+      const opt = parseInt(b.opt, 10), t = String(b.tid || '').slice(0, 40);
+      if (!(opt >= 0 && opt < votes.counts.length) || !t) return json(res, 400, { error: 'Vote invalide' });
+      if (votes.voters.has(t) || votes.voters.size >= 20000) return json(res, 200, { ok: true, dup: true });
+      votes.voters.add(t); votes.counts[opt]++; scheduleVotes();
+      return json(res, 200, { ok: true });
+    }
+
+    if (req.method === 'POST' && p === '/api/assist') {
+      const given = String(req.headers['x-pin'] || '');
+      const okPin = (ASSIST_PIN && crypto.timingSafeEqual(sha(given), sha(ASSIST_PIN))) || pinOk(req);
+      if (!okPin) {
+        if (!rateOk('assist-fail:' + (req.socket.remoteAddress || ''), 10, FAIL_WINDOW)) return json(res, 429, { error: 'Trop de tentatives' });
+        return json(res, 401, { error: 'PIN incorrect' });
+      }
+      if (url.searchParams.get('check')) return json(res, 200, { ok: true });
+      let b; try { b = JSON.parse(await readBody(req, 4096)); } catch (_) { return json(res, 400, { error: 'JSON invalide' }); }
+      const allowed = { foul: 1, poss: 1, addtime: 1, msg: 1 };
+      if (!allowed[b.type]) return json(res, 400, { error: 'Commande inconnue' });
+      const cmd = { type: b.type, side: b.side === 'a' ? 'a' : 'h', delta: b.delta === -1 ? -1 : 1, text: String(b.text || '').slice(0, 40), min: Math.max(0, Math.min(30, parseInt(b.min, 10) || 0)) };
+      let n = 0; const msg = 'event: cmd\ndata: ' + JSON.stringify(cmd) + '\n\n';
+      for (const [c, role] of clients) if (role === 'admin') { c.write(msg); n++; }
+      return n ? json(res, 200, { ok: true }) : json(res, 503, { error: "L'animateur principal n'est pas connecté" });
+    }
 
     if (req.method === 'POST' && p === '/api/state') {
       if (!auth(req, res)) return;
@@ -165,6 +210,8 @@ const server = http.createServer(async (req, res) => {
       if (!s || typeof s !== 'object' || Array.isArray(s) || !s.teams || !s.score || !s.clock) {
         return json(res, 400, { error: 'État invalide' });
       }
+      const pid = s.poll && s.poll.id ? String(s.poll.id) : null;
+      if (pid !== votes.id) votes = { id: pid, counts: pid ? new Array(Math.min(8, (s.poll.opts || []).length)).fill(0) : [], voters: new Set() };
       state = s; rev++;
       broadcast(); save(); updateKeepAlive();
       return json(res, 200, { ok: true, rev });
@@ -173,7 +220,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && STATIC[p]) {
       const [file, type] = STATIC[p];
       const headers = { 'Content-Type': type, 'Cache-Control': 'no-cache' };
-      if (p === '/admin') { headers['Cache-Control'] = 'no-store'; headers['X-Robots-Tag'] = 'noindex'; }
+      if (p === '/admin' || p === '/aide') { headers['Cache-Control'] = 'no-store'; headers['X-Robots-Tag'] = 'noindex'; }
       return fs.readFile(path.join(PUBLIC_DIR, file), (err, data) => {
         if (err) { res.writeHead(404); return res.end('Not found'); }
         res.writeHead(200, headers); res.end(data);

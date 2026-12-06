@@ -21,7 +21,30 @@ body { background:var(--bg) fixed; }
 #login .box { background:var(--surface2); border:1px solid var(--border); border-radius:26px; padding:32px; width:90%; max-width:370px; text-align:center; box-shadow:var(--shadow); }
 #login-err { color:var(--danger); min-height:1.2em; margin:8px 0; font-size:.9rem; }
 
-#config-screen { position:fixed; inset:0; z-index:9999; background:var(--bg); padding:12px; overflow-y:auto; display:none; }
+#config-screen { position:fixed; inset:0; z-index:9999; background:var(--bg); padding:10px; display:none; }
+.cfg-wrap { height:100%; max-width:1300px; margin:0 auto; display:flex; flex-direction:column; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:12px 16px; box-shadow:var(--shadow); min-height:0; }
+.cfg-head { display:flex; align-items:center; gap:14px; flex-wrap:wrap; flex:0 0 auto; }
+.cfg-head h1 { margin:0; font-size:1.2rem; color:var(--accent); letter-spacing:.06em; }
+.cfg-tabs { display:flex; gap:6px; flex:1; flex-wrap:wrap; }
+.cfg-tabs button { background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:9px 16px; font-weight:700; cursor:pointer; font-size:.9rem; }
+.cfg-tabs button.on { background:var(--accent); color:#000; border-color:var(--accent); }
+.cfg-actions { display:flex; gap:8px; }
+.cfg-body { flex:1; min-height:0; position:relative; }
+.cfg-pane { display:none; height:100%; min-height:0; overflow:hidden; }
+.cfg-pane.on { display:block; }
+.cfg-col2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; height:100%; min-height:0; }
+.cfg-col2 > * { min-width:0; min-height:0; }
+.cfg-col2 .config-section { margin-bottom:10px; }
+.cfg-grid4 { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:10px; }
+.cfg-hint { font-size:.75rem; color:var(--muted); margin-top:6px; }
+.cfg-team { display:flex; flex-direction:column; gap:8px; min-height:0; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:14px; }
+.cfg-team-top { display:flex; gap:8px; align-items:center; }
+.cfg-col { width:56px; height:38px; padding:0; flex:none; }
+.cfg-logo { display:flex; gap:6px; align-items:center; }
+.cfg-team textarea { flex:1; min-height:0; resize:none; }
+#pane-look .theme-grid { grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); }
+#pane-sound .audio-grid { max-height:none; overflow:visible; }
+@media (max-width:820px) { .cfg-col2 { grid-template-columns:1fr; grid-auto-rows:minmax(0,auto); } .cfg-pane { overflow:hidden; } .cfg-head h1 { display:none; } .cfg-tabs button { padding:7px 10px; font-size:.8rem; } }
 .config-container { max-width:1200px; margin:0 auto; background:var(--surface); padding:22px; border-radius:28px; border:1px solid var(--border); box-shadow:var(--shadow); }
 .config-main-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
 .config-section { background:var(--surface); padding:16px; border-radius:20px; border:1px solid var(--border); margin-bottom:12px; }
@@ -135,7 +158,90 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
   .config-main-grid { grid-template-columns:1fr; }
   header { padding:0 8px; } header button { padding:8px 9px; }
 }
-.sport-rules{margin-top:10px}.sr-chips{display:flex;flex-wrap:wrap;gap:6px}.sr-chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:.78rem}.sr-det{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.85rem}.sr-det summary{cursor:pointer;font-weight:700;color:var(--accent)}.sr-det ul{margin:8px 0 2px;padding-left:18px;line-height:1.5;color:var(--muted);max-height:220px;overflow:auto}.sr-det li{margin-bottom:5px}.sr-note{margin-top:6px;font-size:.72rem;color:var(--muted)}
+.sport-rules{margin-top:10px}.sr-chips{display:flex;flex-wrap:wrap;gap:6px}.sr-chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:.78rem}.sr-det{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.85rem}.sr-det summary{cursor:pointer;font-weight:700;color:var(--accent)}.sr-det ul{margin:8px 0 2px;padding-left:18px;line-height:1.45;color:var(--muted);max-height:34dvh;overflow:auto}.sr-det li{margin-bottom:5px}.sr-note{margin-top:6px;font-size:.72rem;color:var(--muted)}
+@media (max-width:500px),(max-height:520px) { .cfg-pane { overflow-y:auto; } #pane-look .theme-grid { grid-template-columns:repeat(3,1fr); } }
+
+#offline-msg { display:none; background:var(--danger); color:#fff; border-radius:999px; padding:5px 12px; font-size:.78rem; font-weight:800; white-space:nowrap; animation:blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity:.6; } }
+.opts-grid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto; gap:12px; height:100%; align-content:start; }
+.opts-grid > :first-child { grid-row:span 2; }
+.opt-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid var(--border); font-size:.86rem; }
+.opt-row:last-child { border-bottom:0; }
+.opt-row span { flex:1; color:var(--text); }
+.opt-row input[type=checkbox] { width:22px; height:22px; flex:none; accent-color:var(--accent); }
+.opt-row input[type=number] { width:78px; flex:none; padding:6px 8px; }
+.opt-row select { width:48%; flex:none; padding:6px 8px; }
+.opts-pop { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.opts-pop .config-section { margin:0; }
+.cp-tabs { display:flex; gap:5px; }
+.cp-tabs button { flex:1; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:7px 4px; font-weight:700; cursor:pointer; font-size:.78rem; font-family:inherit; }
+.cp-tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.cp-pane { display:none; flex-direction:column; gap:6px; min-height:0; text-align:left; }
+.cp-pane.on { display:flex; }
+.cp-lbl { font-size:.65rem; font-weight:800; letter-spacing:1.4px; color:var(--muted); margin-top:2px; }
+.cp-btns4, .cp-btns3, .cp-poss, .cp-addrow { display:grid; gap:5px; }
+.cp-btns4 { grid-template-columns:repeat(4,1fr); } .cp-btns3 { grid-template-columns:repeat(3,1fr); }
+.cp-poss { grid-template-columns:1fr auto 1fr; } .cp-addrow { grid-template-columns:auto 1fr auto 2fr; align-items:center; }
+.cp-addrow b { text-align:center; color:var(--danger); font-family:var(--font-num); font-size:1.3rem; }
+.cp-pane button, .so-box button { background:var(--btn); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 4px; font-weight:700; cursor:pointer; font-size:.78rem; font-family:inherit; }
+.cp-pane button:active { transform:scale(.96); }
+.cp-pane button.end { background:var(--success); color:#fff; border-color:transparent; }
+.cp-pane button.on { background:var(--team-on,var(--accent)); color:#fff; }
+.cp-toggles { display:flex; gap:12px; flex-wrap:wrap; font-size:.85rem; }
+.cp-toggles label { display:flex; gap:6px; align-items:center; color:var(--text); cursor:pointer; }
+.cp-toggles input { width:18px; height:18px; accent-color:var(--accent); }
+.so-box { display:none; flex-direction:column; gap:5px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:6px 8px; }
+.so-box.on { display:flex; }
+.so-row { display:grid; grid-template-columns:1fr auto auto; gap:5px; align-items:center; font-weight:700; font-size:.8rem; }
+.tp-foul { display:flex; align-items:center; gap:8px; }
+.tp-foul .btn-action { flex:1; } .tp-foul .btn-action.sm { flex:none; padding:9px 14px; }
+.tp-foul b { font-family:var(--font-num); font-size:1.6rem; min-width:1.2em; text-align:center; }
+.tp-foul b.hot { color:var(--danger); } .tp-foul span { color:var(--muted); font-size:.8rem; }
+.tp-stats { font-size:.78rem; color:var(--muted); min-height:1.1em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tp-stats:empty { display:none; }
+.spons-logos { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.spons-logos .sl { position:relative; background:#fff; border-radius:10px; padding:6px; }
+.spons-logos img { height:46px; max-width:110px; object-fit:contain; display:block; }
+.spons-logos button { position:absolute; top:-6px; right:-6px; border:0; border-radius:50%; width:20px; height:20px; background:var(--danger); color:#fff; cursor:pointer; font-size:.7rem; }
+.tour-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:5px; scrollbar-width:thin; max-height:28dvh; }
+.tour-m { display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:5px 10px; font-size:.82rem; font-weight:700; }
+.tour-m.done { opacity:.7; } .tour-m.cur { border-color:var(--accent); }
+.tour-m button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:5px 10px; cursor:pointer; font-weight:700; font-family:inherit; }
+#tour-table table { width:100%; border-collapse:collapse; font-size:.78rem; margin-top:6px; }
+#tour-table td, #tour-table th { padding:3px 5px; text-align:center; border-top:1px solid var(--border); } #tour-table td:nth-child(2) { text-align:left; font-weight:700; }
+.poll-live { margin-top:8px; display:flex; flex-direction:column; gap:4px; }
+.poll-live div { display:flex; justify-content:space-between; background:var(--surface); border-radius:8px; padding:4px 10px; font-size:.85rem; }
+.finish-sum { text-align:center; } .finish-sum .big { font-family:var(--font-num); font-size:3.4rem; font-weight:800; color:var(--score); }
+.finish-sum .l { color:var(--muted); font-size:.9rem; margin:2px 0; }
+.cfg-list { margin:10px 0; display:flex; flex-direction:column; gap:6px; max-height:40dvh; overflow-y:auto; }
+.cfg-item { display:flex; gap:6px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:6px 10px; font-weight:700; }
+.cfg-item span { flex:1; } .cfg-item button { border:0; border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:700; font-family:inherit; background:var(--accent); color:#fff; }
+.keys { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; text-align:left; font-size:.88rem; }
+kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; padding:1px 8px; font-family:var(--font-num); font-weight:700; margin-right:4px; }
+@media (max-width:1000px) { .opts-grid, .opts-pop { grid-template-columns:1fr; } .opts-grid > :first-child { grid-row:auto; } }
+
+.cfg-team { overflow:hidden; }
+.rost-head, .rost-row { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,.9fr) 32px 32px 44px 24px; gap:5px; align-items:center; }
+.rost-head { font-size:.62rem; font-weight:800; letter-spacing:.8px; color:var(--muted); text-align:center; flex:none; }
+.rost-head span:nth-child(2), .rost-head span:nth-child(3) { text-align:left; }
+.rost { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:4px; scrollbar-width:thin; padding-right:2px; }
+.rost-row input[type=text], .rost-row input[type=number], .rost-row select { padding:5px 6px; font-size:.82rem; border-radius:8px; }
+.rost-row input[type=checkbox] { width:20px; height:20px; justify-self:center; accent-color:var(--accent); }
+.rost-row.sub { opacity:.75; }
+.rost-row button, .staff-row button { border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:.95rem; }
+.rost-act { display:flex; gap:6px; flex:none; }
+.rost-act button { flex:1; background:var(--btn); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:6px; cursor:pointer; font-weight:700; font-size:.78rem; font-family:inherit; }
+.staff-title { font-size:.65rem; font-weight:800; letter-spacing:1px; color:var(--muted); flex:none; }
+.staff { flex:none; max-height:15dvh; overflow-y:auto; display:flex; flex-direction:column; gap:4px; scrollbar-width:thin; }
+.staff-row { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) 24px; gap:5px; }
+.staff-row input, .staff-row select { padding:5px 6px; font-size:.82rem; border-radius:8px; }
+.no-gk .gk-col, .no-gk .gk-cell { display:none; }
+.no-gk .rost-head, .no-gk .rost-row { grid-template-columns:44px minmax(0,1fr) minmax(0,.9fr) 32px 44px 24px; }
+.keys-list { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; max-height:60dvh; overflow-y:auto; }
+.key-row { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.85rem; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:5px 8px; }
+.key-btn { min-width:96px; background:var(--btn); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 8px; font-weight:800; font-family:var(--font-num); cursor:pointer; }
+.key-btn.wait { background:var(--accent); color:#fff; animation:blink 1s steps(2) infinite; }
+@media (max-width:760px) { .keys-list { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -154,55 +260,132 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
 
 <!-- CONFIG -->
 <div id="config-screen">
-  <div class="config-container">
-    <h1 style="text-align:center;color:var(--accent);margin:0 0 20px;font-size:1.5rem">ARENA LIVE</h1>
-    <div class="config-main-grid">
-      <div>
-        <div class="config-section">
-          <h3>🏆 CHOIX DU SPORT</h3>
-          <select id="sport-preset" onchange="applyPreset()" style="color:var(--warning);font-size:1.1rem;font-weight:bold;"></select>
-          <div id="sport-rules" class="sport-rules"></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="config-section">
-            <input type="text" id="cfg-name-h" value="DOMICILE" style="font-weight:bold;border-bottom:2px solid var(--accent);">
-            <input type="color" id="cfg-color-h" value="#007bff" style="height:35px;margin-top:5px;">
-            <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-              <img id="logo-prev-h" alt="" style="display:none;height:40px;width:40px;object-fit:contain;background:#000;border-radius:6px">
-              <input type="file" id="logo-file-h" accept="image/*" onchange="pickLogo('h',this)" style="font-size:12px">
-              <button class="btn" style="background:#444;padding:8px 10px;width:auto" onclick="clearLogo('h')" title="Retirer le logo">✕</button>
-            </div>
-            <textarea id="list-h" placeholder="Noms des joueurs (1 par ligne)">Joueur 1&#10;Joueur 2&#10;Joueur 3&#10;Joueur 4&#10;Joueur 5&#10;Joueur 6&#10;Joueur 7&#10;Joueur 8&#10;Joueur 9&#10;Joueur 10&#10;Joueur 11&#10;Joueur 12</textarea>
-          </div>
-          <div class="config-section">
-            <input type="text" id="cfg-name-a" value="EXTÉRIEUR" style="font-weight:bold;border-bottom:2px solid var(--danger);">
-            <input type="color" id="cfg-color-a" value="#dc3545" style="height:35px;margin-top:5px;">
-            <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-              <img id="logo-prev-a" alt="" style="display:none;height:40px;width:40px;object-fit:contain;background:#000;border-radius:6px">
-              <input type="file" id="logo-file-a" accept="image/*" onchange="pickLogo('a',this)" style="font-size:12px">
-              <button class="btn" style="background:#444;padding:8px 10px;width:auto" onclick="clearLogo('a')" title="Retirer le logo">✕</button>
-            </div>
-            <textarea id="list-a" placeholder="Noms des adversaires (1 par ligne)">Adversaire 1&#10;Adversaire 2&#10;Adversaire 3&#10;Adversaire 4&#10;Adversaire 5&#10;Adversaire 6&#10;Adversaire 7&#10;Adversaire 8&#10;Adversaire 9&#10;Adversaire 10&#10;Adversaire 11&#10;Adversaire 12</textarea>
-          </div>
-        </div>
+  <div class="cfg-wrap">
+    <div class="cfg-head">
+      <h1>ARENA LIVE</h1>
+      <div class="cfg-tabs" id="cfg-tabs">
+        <button class="on" data-tab="match" onclick="cfgTab('match')">🏆 Match</button>
+        <button data-tab="teams" onclick="cfgTab('teams')">👥 Équipes</button>
+        <button data-tab="opts" onclick="cfgTab('opts')">⚙️ Options</button>
+        <button data-tab="spons" onclick="cfgTab('spons')">💼 Sponsors</button>
+        <button data-tab="tour" onclick="cfgTab('tour')">🏅 Tournoi</button>
+        <button data-tab="look" onclick="cfgTab('look')">🎨 Apparence</button>
+        <button data-tab="sound" onclick="cfgTab('sound')">🔊 Sons</button>
+        <button data-tab="live" onclick="cfgTab('live')">📱 Diffusion</button>
       </div>
-      <div>
-        <div class="config-section">
-          <h3>🎨 THÈME (visible par tout le monde)</h3>
-          <div class="theme-grid" id="theme-grid"></div>
-        </div>
-        <div class="config-section">
-          <h3>📱 DIFFUSION EN DIRECT</h3>
-          <div class="pub-row">
-            <div id="cfg-qr"></div>
-            <div style="flex:1;min-width:0">
-              <div style="font-size:.8rem;color:#aaa">Lien public (spectateurs) :</div>
-              <div id="pub-url" style="font-weight:bold;word-break:break-all;margin:4px 0 10px"></div>
-              <button class="btn" style="background:var(--accent);width:100%;margin-bottom:6px" onclick="openScreen()">📺 Ouvrir l'écran de projection</button>
-              <button class="btn" style="background:#444;width:100%" onclick="copyLink()">📋 Copier le lien</button>
+      <div class="cfg-actions">
+        <button class="btn" style="background:#444;padding:10px 12px" onclick="openCfgs()" title="Sauvegarder / charger une configuration">💾 Configs</button>
+        <button class="btn" style="background:#333;padding:10px 12px" onclick="newMatch()" title="Remise à zéro">🔄 Nouveau</button>
+        <button id="launch-btn" onclick="launch()" class="btn" style="background:var(--success);padding:12px 22px;font-size:1.05rem">▶ LANCER LE MATCH</button>
+      </div>
+    </div>
+    <div class="cfg-body">
+      <section class="cfg-pane on" id="pane-match">
+        <div class="cfg-col2">
+          <div class="config-section">
+            <h3>🏆 SPORT</h3>
+            <select id="sport-preset" onchange="applyPreset()" style="color:var(--warning);font-size:1.1rem;font-weight:bold;"></select>
+            <div id="sport-rules" class="sport-rules"></div>
+          </div>
+          <div>
+            <div class="config-section">
+              <h3>⚙️ RÉGLAGES MATCH</h3>
+              <div class="cfg-grid4">
+                <div><label>Durée (min : sec)</label><div style="display:flex;gap:4px;align-items:center"><input type="number" id="period-dur" value="30" min="0"><span>:</span><input type="number" id="period-sec" value="0" min="0" max="59" title="Secondes"></div></div>
+                <div><label>Périodes</label><input type="number" id="period-count" value="2" min="1"></div>
+                <div><label>T. morts</label><input type="number" id="cfg-tm-count" value="3" min="0"></div>
+                <div><label>Excl. (s)</label><input type="number" id="ex-dur" value="120" min="1"></div>
+              </div>
+              <div class="cfg-hint">Durée 0 = sans chrono (sports à sets).</div>
+            </div>
+            <div class="config-section">
+              <h3>🟨 SANCTIONS</h3>
+              <div class="card-options">
+                <div class="card-opt"><input type="checkbox" id="chk-yellow" checked><label for="chk-yellow">🟨 Jaune</label></div>
+                <div class="card-opt"><input type="checkbox" id="chk-red" checked><label for="chk-red">🟥 Rouge</label></div>
+                <div class="card-opt"><input type="checkbox" id="chk-blue"><label for="chk-blue">🟦 Bleu</label></div>
+                <div class="card-opt"><input type="checkbox" id="chk-white"><label for="chk-white">⬜ Blanc</label></div>
+                <div class="card-opt" style="grid-column:span 2;"><input type="checkbox" id="chk-prison" checked><label for="chk-prison">⏱️ Prison / Exclusion</label></div>
+              </div>
             </div>
           </div>
         </div>
+      </section>
+      <section class="cfg-pane" id="pane-teams">
+        <div class="cfg-col2">
+<div class="cfg-team">
+  <div class="cfg-team-top"><input type="text" id="cfg-name-h" value="DOMICILE" style="font-weight:bold;border-bottom:2px solid var(--accent);flex:1;min-width:0"><input type="color" id="cfg-color-h" value="#007bff" class="cfg-col"></div>
+  <div class="cfg-logo"><img id="logo-prev-h" alt="" style="display:none;height:38px;width:38px;object-fit:contain;background:#000;border-radius:6px"><input type="file" id="logo-file-h" accept="image/*" onchange="pickLogo('h',this)" style="font-size:12px;flex:1;min-width:0"><button class="btn" style="background:#444;padding:8px 10px;width:auto" onclick="clearLogo('h')" title="Retirer le logo">✕</button></div>
+  <div class="rost-head"><span>N°</span><span>Nom</span><span>Poste</span><span title="Capitaine">©</span><span class="gk-col" title="Gardien">🧤</span><span title="Remplaçant">Remp.</span><span></span></div>
+  <div class="rost" id="rost-h"></div>
+  <div class="rost-act"><button onclick="addPlayer('h')">+ Joueur</button><button onclick="pasteRoster('h')">📋 Coller une liste</button></div>
+  <div class="staff-title">🧑‍🏫 STAFF (entraîneur, adjoint, kiné…)</div>
+  <div class="staff" id="staff-h"></div>
+  <div class="rost-act"><button onclick="addStaff('h')">+ Staff</button></div>
+  <textarea id="list-h" style="display:none">Joueur 1&#10;Joueur 2&#10;Joueur 3&#10;Joueur 4&#10;Joueur 5&#10;Joueur 6&#10;Joueur 7&#10;Joueur 8&#10;Joueur 9&#10;Joueur 10&#10;Joueur 11&#10;Joueur 12</textarea>
+</div>
+<div class="cfg-team">
+  <div class="cfg-team-top"><input type="text" id="cfg-name-a" value="EXTÉRIEUR" style="font-weight:bold;border-bottom:2px solid var(--danger);flex:1;min-width:0"><input type="color" id="cfg-color-a" value="#dc3545" class="cfg-col"></div>
+  <div class="cfg-logo"><img id="logo-prev-a" alt="" style="display:none;height:38px;width:38px;object-fit:contain;background:#000;border-radius:6px"><input type="file" id="logo-file-a" accept="image/*" onchange="pickLogo('a',this)" style="font-size:12px;flex:1;min-width:0"><button class="btn" style="background:#444;padding:8px 10px;width:auto" onclick="clearLogo('a')" title="Retirer le logo">✕</button></div>
+  <div class="rost-head"><span>N°</span><span>Nom</span><span>Poste</span><span title="Capitaine">©</span><span class="gk-col" title="Gardien">🧤</span><span title="Remplaçant">Remp.</span><span></span></div>
+  <div class="rost" id="rost-a"></div>
+  <div class="rost-act"><button onclick="addPlayer('a')">+ Joueur</button><button onclick="pasteRoster('a')">📋 Coller une liste</button></div>
+  <div class="staff-title">🧑‍🏫 STAFF (entraîneur, adjoint, kiné…)</div>
+  <div class="staff" id="staff-a"></div>
+  <div class="rost-act"><button onclick="addStaff('a')">+ Staff</button></div>
+  <textarea id="list-a" style="display:none">Adversaire 1&#10;Adversaire 2&#10;Adversaire 3&#10;Adversaire 4&#10;Adversaire 5&#10;Adversaire 6&#10;Adversaire 7&#10;Adversaire 8&#10;Adversaire 9&#10;Adversaire 10&#10;Adversaire 11&#10;Adversaire 12</textarea>
+</div>
+        </div>
+      </section>
+      <section class="cfg-pane" id="pane-opts">
+        <div class="opts-grid" id="opts-cfg"></div>
+      </section>
+      <section class="cfg-pane" id="pane-spons">
+        <div class="cfg-col2">
+          <div class="config-section">
+            <h3>💼 LOGOS DES SPONSORS (défilent en bas de l'écran)</h3>
+            <input type="file" id="spons-file" accept="image/*" multiple onchange="addSponsorLogos(this)" style="font-size:12px">
+            <div id="spons-logos" class="spons-logos"></div>
+            <div class="cfg-hint">Les logos sont réduits automatiquement. Ils tournent toutes les 4-5 s avec les textes.</div>
+          </div>
+          <div>
+            <div class="config-section">
+              <h3>📝 TEXTES SPONSORS (un par ligne)</h3>
+              <textarea id="spons-texts" style="min-height:90px;height:90px" placeholder="Merci à Boulangerie Dupont&#10;Garage du Centre — votre partenaire" oninput="syncSpons()"></textarea>
+            </div>
+            <div class="config-section">
+              <h3>👋 MESSAGE D'ACCUEIL (animation au lancement)</h3>
+              <input type="text" id="spons-intro" maxlength="40" placeholder="Bienvenue au gymnase municipal !" oninput="syncSpons()">
+              <div class="cfg-hint">Affiché en grand sur tous les écrans quand vous lancez le match (réglable dans Options).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="cfg-pane" id="pane-tour">
+        <div class="cfg-col2">
+          <div class="config-section">
+            <h3>🏅 ÉQUIPES DU TOURNOI (une par ligne)</h3>
+            <textarea id="tour-teams" style="min-height:120px;height:34dvh" placeholder="Les Aigles&#10;Les Lions&#10;Les Tigres&#10;Les Loups"></textarea>
+            <div class="cfg-grid4" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr 1fr">
+              <div><label>Victoire</label><input type="number" id="tour-pw" value="3"></div>
+              <div><label>Nul</label><input type="number" id="tour-pd" value="1"></div>
+              <div><label>Défaite</label><input type="number" id="tour-pl" value="0"></div>
+              <div><label>Aller-retour</label><select id="tour-ar"><option value="0">Non</option><option value="1">Oui</option></select></div>
+            </div>
+            <button class="btn" style="background:var(--accent);width:100%;margin-top:8px" onclick="genTour()">📅 Générer le calendrier</button>
+            <button class="btn" style="background:#444;width:100%;margin-top:6px" onclick="clearTour()">🗑 Supprimer le tournoi</button>
+          </div>
+          <div class="config-section" style="display:flex;flex-direction:column;min-height:0">
+            <h3>📋 MATCHS &amp; CLASSEMENT</h3>
+            <div id="tour-matches" class="tour-list"></div>
+            <div id="tour-table"></div>
+          </div>
+        </div>
+      </section>
+      <section class="cfg-pane" id="pane-look">
+        <div class="config-section"><h3>🎨 THÈME (visible par tout le monde)</h3><div class="theme-grid" id="theme-grid"></div></div>
+      </section>
+      <section class="cfg-pane" id="pane-sound">
         <div class="config-section">
           <h3>🔊 BIBLIOTHÈQUE DE SONS (<span id="snd-count">90</span>)</h3>
           <div class="audio-grid">
@@ -213,29 +396,23 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
             <div class="audio-row"><label>SANCTION</label><select id="sel-snd-card"></select><button class="btn-test" onclick="testSound('sel-snd-card')">▶</button></div>
           </div>
         </div>
+      </section>
+      <section class="cfg-pane" id="pane-live">
         <div class="config-section">
-          <h3>⚙️ RÉGLAGES MATCH</h3>
-          <div style="display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px;">
-            <div><label>Min (0 = sans chrono)</label><div style="display:flex;gap:4px;align-items:center"><input type="number" id="period-dur" value="30" min="0"><span>:</span><input type="number" id="period-sec" value="0" min="0" max="59" title="Secondes"></div></div>
-            <div><label>Périodes</label><input type="number" id="period-count" value="2" min="1"></div>
-            <div><label>T. Morts</label><input type="number" id="cfg-tm-count" value="3" min="0"></div>
-            <div><label>Excl (s)</label><input type="number" id="ex-dur" value="120" min="1"></div>
+          <h3>📱 DIFFUSION EN DIRECT</h3>
+          <div class="pub-row">
+            <div id="cfg-qr"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:.8rem;color:#aaa">Lien public (spectateurs) :</div>
+              <div id="pub-url" style="font-weight:bold;word-break:break-all;margin:4px 0 10px"></div>
+              <button class="btn" style="background:var(--accent);width:100%;margin-bottom:6px" onclick="openScreen()">📺 Ouvrir l'écran de projection</button>
+              <button class="btn" style="background:#444;width:100%;margin-bottom:6px" onclick="copyLink()">📋 Copier le lien</button>
+              <button class="btn" style="background:#6f42c1;width:100%" onclick="copyAide()">🧑‍🤝‍🧑 Lien du 2e animateur (fautes, possession)</button>
+            </div>
           </div>
         </div>
-        <div class="config-section">
-          <h3>🟨 OPTIONS DE SANCTIONS</h3>
-          <div class="card-options">
-            <div class="card-opt"><input type="checkbox" id="chk-yellow" checked><label for="chk-yellow">🟨 Jaune</label></div>
-            <div class="card-opt"><input type="checkbox" id="chk-red" checked><label for="chk-red">🟥 Rouge</label></div>
-            <div class="card-opt"><input type="checkbox" id="chk-blue"><label for="chk-blue">🟦 Bleu</label></div>
-            <div class="card-opt"><input type="checkbox" id="chk-white"><label for="chk-white">⬜ Blanc</label></div>
-            <div class="card-opt" style="grid-column:span 2;"><input type="checkbox" id="chk-prison" checked><label for="chk-prison">⏱️ Prison/Excl</label></div>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
-    <button id="launch-btn" onclick="launch()" class="btn" style="width:100%;padding:20px;background:var(--success);font-size:1.5rem;margin-top:15px;box-shadow:0 4px 15px rgba(40,167,69,.3);">LANCER LE MATCH</button>
-    <button class="btn" style="width:100%;background:#333;margin-top:10px" onclick="newMatch()">🔄 Nouveau match (remise à zéro)</button>
   </div>
 </div>
 
@@ -253,6 +430,9 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
     <div class="hgrp">
       <span class="vpill" title="Spectateurs connectés (QR code)">👥 <b id="viewers">0</b></span>
       <span id="conn-dot" title="Connexion au serveur"></span>
+      <span id="offline-msg" title="Le serveur n'est pas joignable">⚠️ HORS LIGNE · mode secours</span>
+      <button onclick="openOpts()" style="background:#0f766e" title="Affichage &amp; options en direct">🎛️</button>
+      <button onclick="openHelp()" style="background:var(--btn);color:var(--text)" title="Raccourcis clavier">⌨️</button>
       <button onclick="cycleTheme()" style="background:var(--btn);color:var(--text)" title="Changer de thème">🎨</button>
       <button onclick="openScreen()" style="background:var(--accent);" title="Ouvrir l'écran de projection">📺</button>
       <button onclick="showQR()" style="background:#6f42c1;" title="Afficher le QR code">📱</button>
@@ -268,19 +448,47 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
       <div class="timer" id="timer-display">00:00</div>
       <div class="cp-row">
         <button id="start-btn" class="big-start" onclick="toggleTimer()">DÉMARRER</button>
-        <button class="btn-next" onclick="nextPeriod()">PÉRIODE SUIVANTE ⏭️</button>
+        <button class="btn-next" id="next-btn" onclick="nextPeriod()">PÉRIODE SUIVANTE ⏭️</button>
       </div>
-
-      <div class="viewers-big" onclick="announceViewers()" title="Cliquer pour annoncer le nombre de spectateurs à l'écran">
-        <span>👥 <b id="viewers-big">0</b> en direct</span><em>📣 Annoncer</em>
+      <div class="cp-tabs" id="cp-tabs">
+        <button class="on" data-t="match" onclick="cpTab('match')">⏱️ Match</button>
+        <button data-t="fx" onclick="cpTab('fx')">🎁 Animations</button>
+        <button data-t="pub" onclick="cpTab('pub')">📊 Public</button>
       </div>
-
-      <h3 class="cp-title">🎁 ANIMATIONS</h3>
-      <div class="fxq" id="fx-quick"></div>
-      <div class="chips" id="msg-quick"></div>
-
-      <h3 class="cp-title">📜 HISTORIQUE</h3>
-      <div id="event-log" class="cp-hist"></div>
+      <div class="cp-pane on" id="cp-match">
+        <div class="cp-lbl">AJUSTER LE CHRONO</div>
+        <div class="cp-btns4"><button onclick="adjClock(-10)">−10 s</button><button onclick="adjClock(-1)">−1 s</button><button onclick="adjClock(1)">+1 s</button><button onclick="adjClock(10)">+10 s</button></div>
+        <div class="cp-lbl">TEMPS ADDITIONNEL</div>
+        <div class="cp-addrow"><button onclick="addTimeMin(-1)">−</button><b id="add-val">+0 min</b><button onclick="addTimeMin(1)">+</button><button class="wide" onclick="playAdd()">▶ Jouer l'additionnel</button></div>
+        <div id="poss-box"><div class="cp-lbl" id="poss-lbl">POSSESSION</div>
+          <div class="cp-poss"><button id="poss-h" onclick="setPoss('h')">◀ DOM</button><button id="poss-n" onclick="setPoss(null)">—</button><button id="poss-a" onclick="setPoss('a')">EXT ▶</button></div></div>
+        <div class="cp-lbl">PHASES DU MATCH</div>
+        <div class="cp-btns3"><button onclick="startOvertime()">➕ Prolongation</button><button onclick="startSO()">🥅 Tirs au but</button><button class="end" onclick="finishMatch()">🏁 Fin du match</button></div>
+        <div id="so-box" class="so-box"></div>
+      </div>
+      <div class="cp-pane" id="cp-fx">
+        <div class="viewers-big" onclick="announceViewers()" title="Annoncer le nombre de spectateurs à l'écran">
+          <span>👥 <b id="viewers-big">0</b> en direct</span><em>📣 Annoncer</em>
+        </div>
+        <div class="fxq" id="fx-quick"></div>
+        <div class="chips" id="msg-quick"></div>
+      </div>
+      <div class="cp-pane" id="cp-pub">
+        <div class="cp-lbl">COMPTEUR DE SPECTATEURS (choix de l'animateur)</div>
+        <div class="cp-toggles">
+          <label><input type="checkbox" id="q-vproj" onchange="setOpt('viewersProj',this.checked)"> Écran de projection</label>
+          <label><input type="checkbox" id="q-vphone" onchange="setOpt('viewersPhone',this.checked)"> Téléphones</label>
+        </div>
+        <div class="cp-btns3">
+          <button onclick="showLineup()">📋 Compos</button>
+          <button onclick="showTable()">🏆 Classement</button>
+          <button onclick="openPoll()">📊 Sondage</button>
+          <button onclick="closeOv()">✖ Fermer le panneau</button>
+          <button onclick="exportCSV()">⬇ CSV</button>
+          <button onclick="printSheet()">🖨 Feuille de match</button>
+        </div>
+      </div>
+      <div class="cp-hist" id="event-log"></div>
     </section>
 
     <section class="team-panel" id="panel-a"></section>
@@ -329,13 +537,52 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
   </div>
 </div>
 
+
+<!-- OPTIONS EN DIRECT -->
+<div id="opts-popup" class="popup" onclick="if(event.target===this)closeOpts()">
+  <div class="popup-content wide"><h2 style="margin:0 0 10px;color:var(--clock)">🎛️ Affichage &amp; options en direct</h2>
+    <div id="opts-pop" class="opts-pop"></div>
+    <button onclick="closeOpts()" class="btn" style="width:100%;padding:12px;background:#333;margin-top:12px">FERMER</button></div>
+</div>
+<!-- SONDAGE -->
+<div id="poll-popup" class="popup" onclick="if(event.target===this)closePoll()">
+  <div class="popup-content wide"><h2 style="margin:0 0 10px;color:var(--clock)">📊 Sondage du public</h2>
+    <label>Question</label><input type="text" id="poll-q" maxlength="60" value="Qui est le meilleur joueur ?">
+    <label style="display:block;margin-top:8px">Choix (un par ligne, 8 max)</label><textarea id="poll-opts" style="min-height:110px;height:110px"></textarea>
+    <div class="cp-btns3" style="margin-top:6px"><button onclick="pollFill('h')">+ Joueurs domicile</button><button onclick="pollFill('a')">+ Joueurs extérieur</button><button onclick="pollFill('t')">Les 2 équipes</button></div>
+    <div id="poll-live" class="poll-live"></div>
+    <div class="cp-btns3" style="margin-top:10px"><button class="end" onclick="pollLaunch()">🚀 Lancer</button><button onclick="pollClose()">🔒 Clôturer le vote</button><button onclick="pollRemove()">🗑 Retirer</button></div>
+    <button onclick="closePoll()" class="btn" style="width:100%;padding:12px;background:#333;margin-top:10px">FERMER</button></div>
+</div>
+<!-- FIN DE MATCH -->
+<div id="finish-popup" class="popup">
+  <div class="popup-content wide"><h2 style="margin:0 0 10px;color:var(--clock)">🏁 Match terminé</h2>
+    <div id="finish-sum" class="finish-sum"></div>
+    <div class="cp-btns3" style="margin-top:12px"><button onclick="saveCard()">📸 Carte PNG</button><button onclick="exportCSV()">⬇ CSV</button><button onclick="printSheet()">🖨 Feuille</button><button onclick="generatePDF()">📄 PDF</button><button onclick="reopenMatch()">↩ Rouvrir</button><button class="end" id="next-match-btn" onclick="nextTourMatch()">▶ Match suivant</button></div>
+    <button onclick="$('finish-popup').style.display='none'" class="btn" style="width:100%;padding:12px;background:#333;margin-top:10px">FERMER</button></div>
+</div>
+<!-- CONFIGS -->
+<div id="cfgs-popup" class="popup" onclick="if(event.target===this)closeCfgs()">
+  <div class="popup-content"><h2 style="margin:0 0 10px;color:var(--clock)">💾 Mes configurations</h2>
+    <div style="display:flex;gap:8px"><input type="text" id="cfg-save-name" maxlength="40" placeholder="Ex : Match du samedi, Tournoi U13"><button class="btn" style="background:var(--success);width:auto" onclick="saveCfg()">Sauver</button></div>
+    <div id="cfg-list" class="cfg-list"></div>
+    <div class="cfg-hint">Enregistre équipes, logos, joueurs, sport, réglages, options, sponsors et thème sur cet ordinateur.</div>
+    <button onclick="closeCfgs()" class="btn" style="width:100%;padding:12px;background:#333;margin-top:10px">FERMER</button></div>
+</div>
+<!-- AIDE CLAVIER -->
+<div id="help-popup" class="popup" onclick="if(event.target===this){capturing=null;$('help-popup').style.display='none'}">
+  <div class="popup-content wide"><h2 style="margin:0 0 4px;color:var(--clock)">⌨️ Raccourcis clavier</h2>
+    <div class="cfg-hint" style="margin:0 0 10px">Cliquez sur une touche pour la changer, puis appuyez sur la nouvelle (Maj+touche possible). Retour arrière = aucune touche. Échap = annuler. Enregistré sur cet ordinateur.</div>
+    <div id="keys-list" class="keys-list"></div>
+    <div class="cp-btns3" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="btn" style="background:#444" onclick="resetKeys()">↺ Réinitialiser</button><button class="btn" style="background:var(--accent)" onclick="capturing=null;$('help-popup').style.display='none'">TERMINÉ</button></div></div>
+</div>
 <script src="/live.js"></script>
 <script>
 const SPORTS = {
   handball: {"n":"Handball","e":"🤾","g":"Collectifs","p":2,"d":30,"tm":3,"ex":120,"cards":{"yellow":1,"red":1,"blue":1,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"2 équipes de 7 (6 joueurs + 1 gardien), 2 mi-temps de 30 min. On marque en lançant le ballon dans le but adverse ; interdit de marcher plus de 3 pas ou de reprendre le ballon à 2 mains (double dribble). Carton jaune = avertissement, 2 min de suspension (exclusion) pour faute répétée ou comportement antisportif, rouge = exclusion définitive, bleu = rapport (faute grave). 3 temps morts par match (1 min), max 2 par mi-temps. Jet de 7 m = penalty."},
-  football: {"n":"Football","e":"⚽","g":"Collectifs","p":2,"d":45,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"11 contre 11, 2 mi-temps de 45 min + arrêts de jeu. Le ballon doit franchir entièrement la ligne de but. Interdit de toucher le ballon de la main (sauf gardien dans sa surface). Hors-jeu si un attaquant est plus près de la ligne de but que l'avant-dernier défenseur au moment de la passe. Carton jaune = avertissement (2 jaunes = rouge), rouge = expulsion sans remplacement. Prolongations 2×15 min puis tirs au but si égalité en coupe."},
+  football: {"n":"Football","e":"⚽","g":"Collectifs","p":2,"d":45,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"Souvent 11 contre 11, mais le format peut être réduit (8 contre 8, 7 contre 7…) : les règles de base restent les mêmes. 2 mi-temps de 45 min + arrêts de jeu (réglable pour les formats courts). Le ballon doit franchir entièrement la ligne de but. Interdit de toucher le ballon de la main (sauf gardien dans sa surface). Hors-jeu si un attaquant est plus près de la ligne de but que l'avant-dernier défenseur au moment de la passe. Carton jaune = avertissement (2 jaunes = rouge), rouge = expulsion sans remplacement. Prolongations 2×15 min puis tirs au but si égalité en coupe."},
   futsal: {"n":"Futsal","e":"👟","g":"Collectifs","p":2,"d":20,"tm":1,"ex":120,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"5 contre 5 (4 + gardien) en salle, 2 × 20 min chrono arrêté. Rotations illimitées, touche au pied, pas de hors-jeu. Une équipe est sanctionnée au 6e cumul de fautes par mi-temps (coup franc direct sans mur). Carton rouge = exclusion : l'équipe joue à 4 pendant 2 min ou jusqu'à ce que l'adversaire marque. 1 temps mort d'1 min par mi-temps."},
-  foot7: {"n":"Football à 7 / 8","e":"⚽","g":"Collectifs","p":2,"d":25,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":1,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"Format réduit sur demi-terrain (7 ou 8 joueurs), 2 mi-temps de 20-30 min. Règles du football adaptées : hors-jeu souvent supprimé ou limité, remplacements volants. Le carton blanc (réglage) = exclusion temporaire de 10 min pour comportement antisportif, très utilisé en loisir et en jeunes."},
+  foot7: {"n":"Football à 7 / 8","e":"⚽","g":"Collectifs","p":2,"d":25,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":1,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"Format réduit (7, 8 ou 9 joueurs par équipe), 2 mi-temps de 20-30 min. Règles du football adaptées : hors-jeu souvent supprimé ou limité, remplacements volants. Le carton blanc (réglage) = exclusion temporaire de 10 min pour comportement antisportif, très utilisé en loisir et en jeunes."},
   basket: {"n":"Basketball","e":"🏀","g":"Collectifs","p":4,"d":10,"tm":5,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"LF (1)","v":1},{"l":"TIR (2)","v":2},{"l":"3 PTS","v":3}],"w":"QUART-TEMPS","r":"5 contre 5, 4 quart-temps de 10 min (FIBA) ou 12 min (NBA). Panier normal = 2 pts, derrière la ligne à 3 pts = 3 pts, lancer-franc = 1 pt. 24 s pour tirer, 8 s pour passer le milieu, 3 s dans la raquette. 5 fautes personnelles = sortie ; 5 fautes d'équipe par quart = lancers francs. 2 temps morts en 1re mi-temps, 3 en 2e, 2 en prolongation (5 min)."},
   basket3x3: {"n":"Basket 3x3","e":"🏀","g":"Collectifs","p":1,"d":10,"tm":1,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"1 PT","v":1},{"l":"2 PTS","v":2}],"w":"MATCH","r":"3 contre 3 sur un demi-terrain, 1 seul panier. Un match dure 10 min ou s'arrête dès qu'une équipe atteint 21 points. Tir intérieur = 1 pt, derrière l'arc = 2 pts. 12 s pour tirer. Prolongation : première équipe à 2 points. 1 temps mort par équipe."},
   rugby: {"n":"Rugby à XV","e":"🏉","g":"Collectifs","p":2,"d":40,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"ESSAI (5)","v":5},{"l":"TRANS (2)","v":2},{"l":"PEN (3)","v":3},{"l":"DROP (3)","v":3}],"w":"MI-TEMPS","r":"15 contre 15, 2 mi-temps de 40 min. Essai = 5 pts (aplatir derrière la ligne d'en-but), transformation = 2 pts, pénalité ou drop = 3 pts. Passes vers l'arrière seulement, plaquage sous les épaules. Carton jaune = 10 min hors du terrain, rouge = expulsion définitive. Bonus offensif = 4 essais ou +, bonus défensif = défaite de 7 pts ou moins."},
@@ -357,15 +604,15 @@ const SPORTS = {
   baseball: {"n":"Baseball","e":"⚾","g":"Collectifs","p":9,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"RUN","v":1}],"w":"MANCHE","r":"9 contre 9, 9 manches (innings). Chaque manche : attaque puis défense. Le batteur frappe, parcourt les 4 bases ; chaque joueur qui touche le marbre (home) marque 1 point. 3 retraits (outs) = fin de la demi-manche. 3 prises (strikes) = retrait, 4 balles = but sur balles. Victoire à celui qui a le plus de points après 9 manches."},
   softball: {"n":"Softball","e":"🥎","g":"Collectifs","p":7,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"RUN","v":1}],"w":"MANCHE","r":"Variante du baseball avec balle plus grosse, lancer en bras de moulinet, terrain réduit. 7 manches, même système de points : 1 point par joueur qui touche le marbre. 3 retraits par demi-manche."},
   kabaddi: {"n":"Kabaddi","e":"🤼","g":"Collectifs","p":2,"d":20,"tm":2,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"TOUCHE","v":1},{"l":"BONUS","v":1},{"l":"ALL OUT","v":2}],"w":"MI-TEMPS","r":"7 contre 7. Un raider va toucher des défenseurs sans reprendre souffle (il répète « kabaddi ») puis revient dans son camp. Chaque défenseur touché = 1 pt. « All out » (toute l'équipe éliminée) = 2 pts bonus. 2 × 20 min."},
-  volley: {"n":"Volley-ball","e":"🏐","g":"Filet & raquette","p":5,"d":25,"tm":2,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"6 contre 6, au meilleur des 5 sets. Chaque set se joue en 25 points (15 pour le 5e) avec 2 points d'écart. Point à chaque échange (rally-point). 3 touches maximum par équipe, pas de double touche consécutive. 2 temps morts par set, 6 remplacements. Rotation après avoir récupéré le service."},
-  beachvolley: {"n":"Beach-volley","e":"🏖️","g":"Filet & raquette","p":3,"d":21,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"2 contre 2 sur sable, au meilleur des 3 sets. Sets en 21 points (15 pour le 3e) avec 2 points d'écart. Changement de côté tous les 7 points (5 au 3e). Pas de remplaçant, 1 temps mort par set."},
+  volley: {"n":"Volley-ball","e":"🏐","g":"Filet & raquette","p":5,"d":0,"tm":2,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"6 contre 6, au meilleur des 5 sets. Chaque set se joue en 25 points (15 pour le 5e) avec 2 points d'écart. Point à chaque échange (rally-point). 3 touches maximum par équipe, pas de double touche consécutive. 2 temps morts par set, 6 remplacements. Rotation après avoir récupéré le service."},
+  beachvolley: {"n":"Beach-volley","e":"🏖️","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"2 contre 2 sur sable, au meilleur des 3 sets. Sets en 21 points (15 pour le 3e) avec 2 points d'écart. Changement de côté tous les 7 points (5 au 3e). Pas de remplaçant, 1 temps mort par set."},
   badminton: {"n":"Badminton","e":"🏸","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"Simple ou double, au meilleur des 3 sets de 21 points, avec 2 points d'écart (plafond à 30). Point à chaque échange. Le volant tombe dans le terrain = point. Intervalle de 60 s à 11 points et de 2 min entre les sets."},
   tt: {"n":"Tennis de table","e":"🏓","g":"Filet & raquette","p":5,"d":0,"tm":1,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"MANCHE","r":"Au meilleur des 5 (ou 7) manches de 11 points avec 2 points d'écart. Le service change tous les 2 points. Le service doit rebondir dans son camp puis dans celui de l'adversaire. 1 temps mort d'1 min par match."},
   tennis: {"n":"Tennis","e":"🎾","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"JEU","v":1}],"w":"SET","r":"Au meilleur des 3 (ou 5) sets. Un jeu se gagne à 4 points (15-30-40-jeu) avec 2 points d'écart ; un set = 6 jeux avec 2 d'écart (jeu décisif à 6-6). Ici le panneau compte les jeux : on peut ajouter les sets avec le bouton de période. Service alterné à chaque jeu."},
   padel: {"n":"Padel","e":"🎾","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"JEU","v":1}],"w":"SET","r":"2 contre 2, au meilleur des 3 sets. Comptage du tennis (15-30-40, point d'or possible à 40-40). Les balles peuvent rebondir sur les parois après le sol. Service par en dessous, au niveau de la taille."},
   squash: {"n":"Squash","e":"🥒","g":"Filet & raquette","p":5,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"MANCHE","r":"Au meilleur des 5 manches de 11 points avec 2 points d'écart. Point à chaque échange. La balle doit toucher le mur frontal au-dessus de la ligne basse. Let / stroke décidés par l'arbitre en cas de gêne."},
   pelote: {"n":"Pelote basque","e":"🎾","g":"Filet & raquette","p":1,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"PARTIE","r":"Se joue en 30, 40 ou 50 points selon les spécialités (main nue, pala, cesta punta). On marque un point quand l'adversaire ne renvoie pas la pelote avant le 2e rebond ou la renvoie hors zone. Matchs en 1 manche ou 3 manches."},
-  sepak: {"n":"Sepak takraw","e":"🦶","g":"Filet & raquette","p":3,"d":21,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"Volley au pied : 3 contre 3, ballon de rotin, on joue du pied, genou, poitrine et tête (pas de main). Au meilleur des 3 sets de 21 points (point à chaque échange, 2 d'écart). Maximum 3 touches par équipe."},
+  sepak: {"n":"Sepak takraw","e":"🦶","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"Volley au pied : 3 contre 3, ballon de rotin, on joue du pied, genou, poitrine et tête (pas de main). Au meilleur des 3 sets de 21 points (point à chaque échange, 2 d'écart). Maximum 3 touches par équipe."},
   boxe: {"n":"Boxe","e":"🥊","g":"Combat","p":3,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"ROUND","r":"Rounds de 3 min (amateur 3×3, pro jusqu'à 12×3) avec 1 min de repos. Les juges attribuent en général 10 pts au vainqueur du round et 9 ou moins au perdant. Un KO (10 secondes au sol) ou arrêt de l'arbitre met fin au combat. Avertissement (jaune) = 1 point retiré."},
   judo: {"n":"Judo","e":"🥋","g":"Combat","p":1,"d":4,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"IPPON","v":10},{"l":"WAZA-ARI","v":1}],"w":"COMBAT","r":"Combat de 4 min ; en cas d'égalité, prolongation « golden score » : le premier point gagne. Ippon (projection nette, immobilisation 20 s, abandon) = victoire immédiate ; waza-ari = presque ippon (2 waza-ari ne font plus ippon). Les shidos (pénalités) : le 3e fait perdre le combat. Le carton jaune du panneau sert à les noter."},
   taekwondo: {"n":"Taekwondo","e":"🥋","g":"Combat","p":3,"d":2,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"1 PT","v":1},{"l":"2 PTS","v":2},{"l":"3 PTS","v":3},{"l":"4 PTS","v":4},{"l":"5 PTS","v":5}],"w":"ROUND","r":"3 rounds de 2 min, 1 min de repos. Coup de pied ou de poing au plastron = 1 pt (poing) ou 2 pts (pied) ; coup de pied retourné = 4 pts ; coup de pied à la tête = 3 pts, retourné à la tête = 5 pts. KO ou 12 points d'écart = victoire anticipée."},
@@ -392,6 +639,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const num = (id, def) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : def; };
 const TM_SECONDS = 60;
+let lastVotes = null;
 
 let S = null;                       // état du match (source de vérité = cette console)
 let pin = sessionStorage.getItem('pin') || '';
@@ -450,7 +698,7 @@ function logout() { sessionStorage.removeItem('pin'); location.reload(); }
 
 /* ---------------- envoi vers le serveur ---------------- */
 let sending = false, again = false;
-function setConn(ok) { $('conn-dot').classList.toggle('ok', !!ok); }
+function setConn(ok) { $('conn-dot').classList.toggle('ok', !!ok); const o = $('offline-msg'); if (o) o.style.display = ok ? 'none' : 'inline-block'; }
 async function flush() {
   if (sending) { again = true; return; }
   sending = true;
@@ -475,6 +723,8 @@ async function flush() {
 /* commit : envoie l'état, avec un évènement optionnel (toast + son sur les écrans) */
 function commit(kind, text, color, extra) {
   if (kind) S.evt = Object.assign({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), kind, text: text || '', color: color || '' }, extra || {});
+  S.updated = Date.now();
+  try { localStorage.setItem('arena_state', JSON.stringify({ t: S.updated, S })); } catch (e) { /* quota */ }
   flush();
   render();
 }
@@ -484,9 +734,10 @@ async function boot() {
   if (booted) return; booted = true;
   const r = await fetch('/api/state'); const m = await r.json();
   Live.syncTime(m.now);
-  Live.connect(() => {}, setConn, 'admin', setViewers);   // horloge calée + nombre de spectateurs
+  Live.connect((st, m) => { lastVotes = m && m.votes; if (typeof onVotes === 'function') onVotes(); }, setConn, 'admin', setViewers, (c) => { if (typeof handleCmd === 'function') handleCmd(c); });   // horloge calée + nombre de spectateurs
   initPublicLink(); loadMsgColors();
-  if (m.state) { S = m.state; fillConfig(S); }
+  S = (typeof pickState === 'function') ? pickState(m.state) : m.state;
+  if (S) fillConfig(S);
   if (S && S.active) showMatch(); else showConfig();
   setInterval(tick, 250);
   setInterval(() => fetch('/api/ping', { method:'POST', headers:{ 'X-Pin': pin } }).catch(() => {}), 4 * 60 * 1000);
@@ -595,6 +846,10 @@ function sendMsg(text) {
 
 function getDur() { return Math.max(0, num('period-dur', 30) + Math.min(59, Math.max(0, num('period-sec', 0))) / 60); }
 function setDur(d) { const t = Math.round((d || 0) * 60); $('period-dur').value = Math.floor(t / 60); $('period-sec').value = t % 60; }
+function cfgTab(t) {
+  document.querySelectorAll('#cfg-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.cfg-pane').forEach((p) => p.classList.toggle('on', p.id === 'pane-' + t));
+}
 function applyPreset() {
   const s = SPORTS[$('sport-preset').value] || SPORTS.handball;
   setDur(s.d); $('period-count').value = s.p; $('cfg-tm-count').value = s.tm; $('ex-dur').value = s.ex || 120;
@@ -678,7 +933,7 @@ function newMatch() {
 function showConfig() {
   $('launch-btn').textContent = S ? 'REPRENDRE LE MATCH' : 'LANCER LE MATCH';
   $('match-screen').style.display = 'none';
-  $('config-screen').style.display = 'block';
+  $('config-screen').style.display = 'flex';
 }
 function showMatch() {
   sel.h = sel.a = -1;
@@ -700,6 +955,8 @@ function panelHTML(side) {
     <div class="tp-btns" id="btns-score-${side}"></div>
     <div class="tp-btns small" id="btns-card-${side}"></div>
     <div class="tp-tm"><button class="btn-action" onclick="startTimeout('${side}')">⏸ TEMPS MORT</button><div class="tmdots" id="tm-dots-${side}"></div></div>
+    <div class="tp-foul"><button class="btn-action" onclick="addFoul('${side}',1)">🚩 FAUTE</button><b id="foul-${side}">0</b><span id="foul-lim-${side}"></span><button class="btn-action sm" onclick="addFoul('${side}',-1)" title="Retirer une faute">−</button></div>
+    <div class="tp-stats" id="stats-${side}"></div>
     <div class="tp-excl" id="excl-${side}"></div>
     <div class="tp-roster-title">JOUEUR : <b id="selname-${side}">choisissez-en un, puis l'action</b></div>
     <div class="tp-roster" id="roster-${side}"></div>`;
@@ -837,6 +1094,7 @@ function tick() {
   if (S.timeout.active && t >= S.timeout.endsAt) { endTimeout(); return; }
   if (S.clock.running) {
     const c = Live.clockInfo(S, t);
+    if (typeof warnCheck === 'function') warnCheck(c);
     if (c.rem <= 0) {
       S.clock = { running:false, base:0, elapsed:c.el, t0:0 };
       playSound('end');
@@ -907,10 +1165,11 @@ function record(side, player, type, val, lbl) {
   } else {
     kind = 'card'; text = `${lbl}\n${player} (${t.name})`;
   }
-  S.log.push({ id, side, player, label: lbl, time: gameTime(), val, rawType: type });
+  S.log.push({ id, side, player, label: lbl, time: gameTime(), val, rawType: type, p: S.period });
   playSound(kind);
   showToast(text.replace('\n', ' · '), t.color);
   const extra = type === 'SCORE' ? { big: lbl.replace(/\s*\(.*\)/, '') + ' !', sub: player + ' · ' + t.name } : null;
+  if (extra && S.opts && S.opts.goalFx && Live.fx.list[S.opts.goalFx]) extra.fx = S.opts.goalFx;
   commit(kind, text, t.color, extra);
 }
 
@@ -918,6 +1177,7 @@ function undoLastEvent() {
   const last = S.log.pop(); if (!last) return;
   if (last.rawType === 'SCORE') S.score[last.side] = Math.max(0, S.score[last.side] - last.val);
   if (last.rawType === 'EXCL') S.exclusions = S.exclusions.filter((e) => e.id !== last.id);
+  if (last.rawType === 'FOUL') S.fouls[last.side] = Math.max(0, (S.fouls[last.side] || 0) - 1);
   if (last.rawType === 'TM') {
     S.tm[last.side] = Math.max(0, S.tm[last.side] - 1);
     if (S.timeout.active && S.timeout.side === last.side) S.timeout = { active:false, side:null, endsAt:0 };
@@ -930,7 +1190,7 @@ function startTimeout(side) {
   if (S.timeout.active || S.tm[side] >= S.tm.total) return;
   if (S.clock.running) { const c = Live.clockInfo(S); S.clock = { running:false, base:c.rem, elapsed:c.el, t0:0 }; }
   S.tm[side]++;
-  S.timeout = { active:true, side, endsAt: Live.now() + TM_SECONDS * 1000 };
+  S.timeout = { active:true, side, endsAt: Live.now() + ((S.opts && S.opts.tmSec) || TM_SECONDS) * 1000 };
   S.log.push({ id: uid(), side, player:'COACH', label:'TEMPS MORT', time: gameTime(), val:0, rawType:'TM' });
   playSound('tm');
   commit('tm', '🛑 TEMPS MORT\n' + S.teams[side].name, S.teams[side].color);
@@ -946,6 +1206,7 @@ function nextPeriod() {
   if (S.period >= S.periodCount) { showToast('Dernière période déjà atteinte'); return; }
   const c = Live.clockInfo(S);
   S.period++;
+  S.fouls = { h:0, a:0 }; S.addTime = 0; S.inAdd = false;
   S.timeout = { active:false, side:null, endsAt:0 };
   S.clock = { running:false, base: Math.round(S.periodDur * 60), elapsed: c.el, t0: 0 };
   playSound('end');
@@ -1032,5 +1293,6 @@ window.onload = () => {
   } else { $('pin-input').focus(); }
 };
 </script>
+<script src="/admin-extra.js"></script>
 </body>
 </html>

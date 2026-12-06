@@ -19,19 +19,27 @@
     <div id="qr"></div>
     <div class="e-scan">Scannez le QR code</div>
     <div class="e-url" id="url"></div>
-    <div class="e-viewers">👥 <b id="vcount">0</b> en direct</div>
   </aside>
 </div>
+<div id="offline" class="e-off">⚠️ MODE SECOURS — hors ligne</div>
 <div class="e-btns">
   <button id="snd">🔇 Son désactivé</button>
   <button id="fs">⛶ Plein écran</button>
 </div>
 <script src="/live.js"></script>
 <script>
-  let soundOn = false;
-  const board = Live.mountBoard(document.getElementById('board'), { sound: () => soundOn });
+  let soundOn = false, online = false;
+  const board = Live.mountBoard(document.getElementById('board'), { sound: () => soundOn, kind: 'ecran' });
   board.render(null);
-  Live.connect((state) => board.render(state), null, 'ecran', (n) => { document.getElementById('vcount').textContent = n; });
+  const off = document.getElementById('offline');
+  // secours : si le serveur ne répond plus, on affiche l'état copié par la console (même ordinateur / même navigateur)
+  function useLocal() {
+    try { const o = JSON.parse(localStorage.getItem('arena_state')); if (o && o.S) { board.render(o.S); off.style.display = 'block'; } } catch (e) {}
+  }
+  Live.connect((state, m) => { online = true; off.style.display = 'none'; board.render(state, m && m.votes); }, (ok) => {
+    if (ok) { online = true; off.style.display = 'none'; } else { online = false; setTimeout(() => { if (!online) useLocal(); }, 4000); }
+  }, 'ecran', (n) => board.setViewers(n));
+  addEventListener('storage', (e) => { if (e.key === 'arena_state' && !online) useLocal(); });
   setInterval(board.tick, 250);
 
   const publicUrl = location.origin + '/';

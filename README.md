@@ -40,3 +40,16 @@ Tous les fichiers sont dans un seul dossier (pas de sous-dossier) : server.js, p
 
 - Seule la console peut modifier le match (PIN vérifié à chaque envoi, blocage après 10 essais ratés).
 - Choisissez un PIN que vous ne réutilisez pas ailleurs.
+
+
+## Fonctions avancées (v2)
+
+- **43 sports** avec réglages proposés (durées, temps morts, exclusions) et règles résumées ; durée en minutes **et secondes**.
+- **Pendant le match** : temps additionnel, ajustement du chrono (±1 s / ±10 s), possession/service, fautes d'équipe avec alerte au seuil,
+  meilleur marqueur et cartons sous chaque équipe, score par période / par set, prolongation, tirs au but, fin de match avec résumé.
+- **Avant le match** : numéros, capitaine `(C)` et remplaçants `(R)` (ex. `10 Dupont (C)`), présentation des compos, configurations
+  sauvegardées (💾), tournoi avec classement, sponsors (logos + textes défilants) et message d'accueil.
+- **Public** : compteur de spectateurs (affichage au choix : projection et/ou téléphones), sondage en direct, alerte « 1 minute »,
+  animation automatique à chaque but, carte de résumé à enregistrer (téléphones), export CSV et feuille de match imprimable.
+- **Confort** : raccourcis clavier (touche ⌨️), copie de secours locale + écran de projection en **mode secours** si internet coupe,
+  page **/aide** pour un 2e animateur (fautes, possession). Variable facultative `ASSIST_PIN` (sinon `ADMIN_PIN`).

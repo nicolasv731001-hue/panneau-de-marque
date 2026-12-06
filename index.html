@@ -20,9 +20,10 @@
   board.render(null);
   const conn = document.getElementById('conn');
   Live.connect(
-    (state) => board.render(state),
+    (state, m) => board.render(state, m && m.votes),
     (ok) => { conn.classList.toggle('ok', ok); conn.lastChild.textContent = ok ? 'En direct' : 'Reconnexion…'; },
-    'spectator'
+    'spectator',
+    (n) => board.setViewers(n)
   );
   setInterval(board.tick, 250);
 </script>

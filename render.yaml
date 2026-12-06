@@ -9,3 +9,5 @@ services:
     envVars:
       - key: ADMIN_PIN
         sync: false       # Render vous demandera la valeur à la création
+      - key: ASSIST_PIN
+        sync: false       # facultatif : code du 2e animateur (page /aide). Sans valeur, le code principal est utilisé.
