@@ -226,12 +226,12 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
 @media (max-width:1000px) { .opts-grid, .opts-pop { grid-template-columns:1fr; } .opts-grid > :first-child { grid-row:auto; } }
 
 .cfg-team { overflow:hidden; }
-.rost-head, .rost-row { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,.9fr) 32px 32px 44px 24px; gap:5px; align-items:center; }
-.rost-head { font-size:.62rem; font-weight:800; letter-spacing:.8px; color:var(--muted); text-align:center; flex:none; }
+.rost-head, .rost-row { display:grid; grid-template-columns:38px minmax(0,1fr) minmax(0,.85fr) 62px 62px 62px 20px; gap:5px; align-items:center; }
+.rost-head { font-size:.68rem; line-height:1.1; font-weight:800; letter-spacing:.8px; color:var(--text); text-align:center; flex:none; }
 .rost-head span:nth-child(2), .rost-head span:nth-child(3) { text-align:left; }
 .rost { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:4px; scrollbar-width:thin; padding-right:2px; }
 .rost-row input[type=text], .rost-row input[type=number], .rost-row select { padding:5px 6px; font-size:.82rem; border-radius:8px; }
-.rost-row input[type=checkbox] { width:20px; height:20px; justify-self:center; accent-color:var(--accent); }
+.rost-row input[type=checkbox] { width:24px; height:24px; justify-self:center; accent-color:var(--accent); }
 .rost-row.sub { opacity:.75; }
 .rost-row button, .staff-row button { border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:.95rem; }
 .rost-act { display:flex; gap:6px; flex:none; }
@@ -241,7 +241,7 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
 .staff-row { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) 24px; gap:5px; }
 .staff-row input, .staff-row select { padding:5px 6px; font-size:.82rem; border-radius:8px; }
 .no-gk .gk-col, .no-gk .gk-cell { display:none; }
-.no-gk .rost-head, .no-gk .rost-row { grid-template-columns:44px minmax(0,1fr) minmax(0,.9fr) 32px 44px 24px; }
+.no-gk .rost-head, .no-gk .rost-row { grid-template-columns:38px minmax(0,1fr) minmax(0,.85fr) 62px 62px 20px; }
 .keys-list { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; max-height:60dvh; overflow-y:auto; }
 .key-row { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.85rem; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:5px 8px; }
 .key-btn { min-width:96px; background:var(--btn); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 8px; font-weight:800; font-family:var(--font-num); cursor:pointer; }
@@ -321,7 +321,7 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
 <div class="cfg-team">
   <div class="cfg-team-top"><input type="text" id="cfg-name-h" value="DOMICILE" style="font-weight:bold;border-bottom:2px solid var(--accent);flex:1;min-width:0"><input type="color" id="cfg-color-h" value="#007bff" class="cfg-col"></div>
   <div class="cfg-logo"><img id="logo-prev-h" alt="" style="display:none;height:38px;width:38px;object-fit:contain;background:#000;border-radius:6px"><input type="file" id="logo-file-h" accept="image/*" onchange="pickLogo('h',this)" style="font-size:12px;flex:1;min-width:0"><button class="btn" style="background:#444;padding:8px 10px;width:auto" onclick="clearLogo('h')" title="Retirer le logo">✕</button></div>
-  <div class="rost-head"><span>N°</span><span>Nom</span><span>Poste</span><span title="Capitaine">©</span><span class="gk-col" title="Gardien">🧤</span><span title="Remplaçant">Remp.</span><span></span></div>
+  <div class="rost-head"><span>N°</span><span>Nom</span><span>Poste</span><span title="Capitaine">© Capitaine</span><span class="gk-col" title="Gardien">🧤 Gardien</span><span title="Remplaçant">🔁 Remplaçant</span><span></span></div>
   <div class="rost" id="rost-h"></div>
   <div class="rost-act"><button onclick="addPlayer('h')">+ Joueur</button><button onclick="pasteRoster('h')">📋 Coller une liste</button></div>
   <div class="staff-title">🧑‍🏫 STAFF (entraîneur, adjoint, kiné…)</div>
@@ -332,7 +332,7 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
 <div class="cfg-team">
   <div class="cfg-team-top"><input type="text" id="cfg-name-a" value="EXTÉRIEUR" style="font-weight:bold;border-bottom:2px solid var(--danger);flex:1;min-width:0"><input type="color" id="cfg-color-a" value="#dc3545" class="cfg-col"></div>
   <div class="cfg-logo"><img id="logo-prev-a" alt="" style="display:none;height:38px;width:38px;object-fit:contain;background:#000;border-radius:6px"><input type="file" id="logo-file-a" accept="image/*" onchange="pickLogo('a',this)" style="font-size:12px;flex:1;min-width:0"><button class="btn" style="background:#444;padding:8px 10px;width:auto" onclick="clearLogo('a')" title="Retirer le logo">✕</button></div>
-  <div class="rost-head"><span>N°</span><span>Nom</span><span>Poste</span><span title="Capitaine">©</span><span class="gk-col" title="Gardien">🧤</span><span title="Remplaçant">Remp.</span><span></span></div>
+  <div class="rost-head"><span>N°</span><span>Nom</span><span>Poste</span><span title="Capitaine">© Capitaine</span><span class="gk-col" title="Gardien">🧤 Gardien</span><span title="Remplaçant">🔁 Remplaçant</span><span></span></div>
   <div class="rost" id="rost-a"></div>
   <div class="rost-act"><button onclick="addPlayer('a')">+ Joueur</button><button onclick="pasteRoster('a')">📋 Coller une liste</button></div>
   <div class="staff-title">🧑‍🏫 STAFF (entraîneur, adjoint, kiné…)</div>
