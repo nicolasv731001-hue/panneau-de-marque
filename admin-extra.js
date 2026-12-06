@@ -334,7 +334,7 @@ function closeOv() { if (S) commit('ovclose'); }
 function openPoll() {
   if (!S || !S.active) { showToast("Lancez d'abord le match"); return; }
   if (S.poll) { $('poll-q').value = S.poll.q; $('poll-opts').value = S.poll.opts.join('\n'); }
-  renderPollLive(); $('poll-popup').style.display = 'flex';
+  renderPollLive(); pollList(); $('poll-popup').style.display = 'flex';
 }
 function closePoll() { $('poll-popup').style.display = 'none'; }
 function pollFill(which) {
@@ -346,18 +346,48 @@ function pollFill(which) {
 function pollLaunch() {
   const q = $('poll-q').value.trim().slice(0, 60), opts = $('poll-opts').value.split('\n').map((x) => x.trim().slice(0, 40)).filter(Boolean).slice(0, 8);
   if (!q || opts.length < 2) { showToast('Une question et au moins 2 choix'); return; }
+  snapPoll();
+  S.pollView = null;
   S.poll = { id: uid(), q, opts, open: true };
   commit('msg', '📊 Sondage', '#4fd8ff', { big: '📊 VOTEZ !', sub: q });
   closePoll();
 }
-function pollShowResults() {
-  if (!S || !S.poll) { showToast("Lancez d'abord un sondage"); return; }
-  S.poll.open = false; S.poll.results = true;
-  commit('msg', '📊 Résultats', '#4fd8ff', { big: '📊 RÉSULTATS', sub: S.poll.q }); renderPollLive(); closePoll();
+function snapPoll() {
+  if (!S || !S.poll) return;
+  S.pollHist = S.pollHist || [];
+  const counts = lastVotes && lastVotes.id === S.poll.id ? lastVotes.counts.slice() : [];
+  const i = S.pollHist.findIndex((h) => h.id === S.poll.id);
+  const e = { id: S.poll.id, q: S.poll.q, opts: S.poll.opts, counts };
+  if (i >= 0) { if (counts.length) S.pollHist[i] = e; } else S.pollHist.push(e);
 }
-function pollHideResults() { if (S && S.poll) { S.poll.results = false; commit(); renderPollLive(); } }
-function pollClose() { if (S && S.poll) { S.poll.open = false; commit(); renderPollLive(); } }
-function pollRemove() { if (S) { S.poll = null; commit(); closePoll(); } }
+function pollList() {
+  const box = $('poll-sel'); if (!box) return;
+  if (S && S.poll) snapPoll();
+  const h = (S && S.pollHist) || [], sel = (S && S.pollView && S.pollView.ids) || [];
+  box.innerHTML = h.length ? h.map((p) => {
+    const tot = (p.counts || []).reduce((x, y) => x + (y || 0), 0);
+    return '<label class="poll-pick"><input type="checkbox" value="' + p.id + '"' + (sel.indexOf(p.id) >= 0 ? ' checked' : '') + '> ' + esc(p.q) + ' <small>(' + tot + ' vote' + (tot > 1 ? 's' : '') + ')</small></label>';
+  }).join('') : '<small>Aucun sondage lancé pour l\'instant.</small>';
+  if (S && S.pollView && $('poll-mode')) $('poll-mode').value = S.pollView.mode;
+}
+function pollShowResults() {
+  if (!S) return;
+  if (S.poll) { snapPoll(); S.poll.open = false; }
+  const ids = Array.from(document.querySelectorAll('#poll-sel input:checked')).map((x) => x.value);
+  if (!ids.length) { showToast('Cochez au moins un sondage à afficher'); return; }
+  S.pollView = { ids, mode: $('poll-mode').value };
+  commit('msg', '📊 Résultats', '#4fd8ff', { big: '📊 RÉSULTATS', sub: ids.length > 1 ? ids.length + ' sondages' : (S.pollHist.find((h) => h.id === ids[0]) || {}).q }); renderPollLive(); closePoll();
+}
+function pollHideResults() { if (S) { S.pollView = null; commit(); renderPollLive(); } }
+function pollQuick() {
+  if (!S) return;
+  if (S.pollView && S.pollView.ids.length) { pollHideResults(); return; }
+  if (S.poll) snapPoll();
+  if (!S.pollHist || !S.pollHist.length) { showToast('Aucun sondage'); return; }
+  openPoll();
+}
+function pollClose() { if (S && S.poll) { S.poll.open = false; snapPoll(); commit(); renderPollLive(); pollList(); } }
+function pollRemove() { if (S) { snapPoll(); S.poll = null; commit(); closePoll(); } }
 function renderPollLive() {
   const box = $('poll-live'); if (!box) return;
   if (!S || !S.poll) { box.innerHTML = ''; return; }
@@ -366,7 +396,7 @@ function renderPollLive() {
   box.innerHTML = '<div class="cp-lbl">RÉSULTATS EN DIRECT · ' + tot + ' vote(s) · ' + (S.poll.open ? 'ouvert' : 'clos') + '</div>' +
     S.poll.opts.map((o, i) => '<div><span>' + esc(o) + '</span><b>' + (counts[i] || 0) + (tot ? ' · ' + Math.round((counts[i] || 0) * 100 / tot) + '%' : '') + '</b></div>').join('');
 }
-function onVotes() { if ($('poll-popup').style.display === 'flex') renderPollLive(); }
+function onVotes() { if ($('poll-popup').style.display === 'flex') { renderPollLive(); } }
 
 /* ---------------- sponsors ---------------- */
 function shrinkImage(file, maxW, maxH, cb) {

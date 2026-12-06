@@ -637,23 +637,41 @@
       }
       return wrap;
     }
+    function pollEntries(state) {
+      const out = [];
+      (state.pollHist || []).forEach((h) => out.push({ id: h.id, q: h.q, opts: h.opts, counts: h.counts || [] }));
+      const p = state.poll;
+      if (p) {
+        const live = votesNow && votesNow.id === p.id ? votesNow.counts : null;
+        const i = out.findIndex((e) => e.id === p.id);
+        if (i >= 0) { if (live) out[i].counts = live; }
+        else out.push({ id: p.id, q: p.q, opts: p.opts, counts: live || [] });
+      }
+      return out;
+    }
     function ovPollRes(state) {
-      const p = state.poll, wrap = mk('div', 'ov-pr');
-      wrap.appendChild(mk('div', 'ov-title', '📊 RÉSULTATS DU SONDAGE'));
-      wrap.appendChild(mk('div', 'ov-line', p.q));
-      const counts = votesNow && votesNow.id === p.id ? votesNow.counts : [];
-      const total = counts.reduce((x, v) => x + (v || 0), 0);
-      const rows = p.opts.map((o, i) => ({ o, n: counts[i] || 0 })).sort((a, b) => b.n - a.n);
-      const box = mk('div', 'pr-rows');
-      rows.forEach((r, i) => {
-        const pct = total ? Math.round(r.n * 100 / total) : 0;
-        const row = mk('div', 'pr-row' + (i === 0 && r.n > 0 ? ' win' : ''));
-        const bar = mk('i', 'pr-bar'); bar.style.width = pct + '%';
-        row.append(bar, mk('span', 'pr-t', (i === 0 && r.n > 0 ? '🏆 ' : '') + r.o), mk('b', 'pr-n', pct + '% · ' + r.n));
-        box.appendChild(row);
+      const v = state.pollView || { ids: [], mode: 'all' };
+      const ents = pollEntries(state).filter((e) => v.ids.indexOf(e.id) >= 0);
+      const wrap = mk('div', 'ov-pr');
+      wrap.appendChild(mk('div', 'ov-title', ents.length > 1 ? '📊 RÉSULTATS DES SONDAGES' : '📊 RÉSULTAT DU SONDAGE'));
+      const lim = v.mode === 'winner' ? 1 : v.mode === 'top3' ? 3 : 99;
+      const many = ents.length > 1;
+      ents.forEach((p) => {
+        const counts = p.counts || [];
+        const total = counts.reduce((x, n) => x + (n || 0), 0);
+        wrap.appendChild(mk('div', 'ov-line', p.q + ' · ' + total + ' vote' + (total > 1 ? 's' : '')));
+        const rows = p.opts.map((o, i) => ({ o, n: counts[i] || 0 })).sort((a, b) => b.n - a.n).slice(0, lim);
+        const box = mk('div', 'pr-rows');
+        rows.forEach((r, i) => {
+          const pct = total ? Math.round(r.n * 100 / total) : 0;
+          const row = mk('div', 'pr-row' + (i === 0 && r.n > 0 ? ' win' : ''));
+          const bar = mk('i', 'pr-bar'); bar.style.width = pct + '%';
+          row.append(bar, mk('span', 'pr-t', (i === 0 && r.n > 0 ? '🏆 ' : '') + r.o), mk('b', 'pr-n', pct + '% · ' + r.n));
+          box.appendChild(row);
+        });
+        if (many) box.style.fontSize = '.8em';
+        wrap.appendChild(box);
       });
-      wrap.appendChild(box);
-      wrap.appendChild(mk('div', 'ov-line', total + ' vote' + (total > 1 ? 's' : '')));
       return wrap;
     }
     function showOv(kindName, state) {
@@ -665,7 +683,7 @@
     /* ----- sondage ----- */
     function renderPoll(state) {
       const p = state.poll;
-      if (!p || state.finished || p.results || hiddenPoll === p.id) { el.poll.classList.remove('show'); el.poll.textContent = ''; delete el.poll.dataset.sig; return; }
+      if (!p || state.finished || (state.pollView && state.pollView.ids.length) || hiddenPoll === p.id) { el.poll.classList.remove('show'); el.poll.textContent = ''; delete el.poll.dataset.sig; return; }
       const counts = votesNow && votesNow.id === p.id ? votesNow.counts : [];
       const total = counts.reduce((x, v) => x + (v || 0), 0);
       let voted = null; try { voted = localStorage.getItem('arena_vote_' + p.id); } catch (_) {}
@@ -810,7 +828,7 @@
       el.spons.style.display = items.length ? '' : 'none';
 
       // panneaux plein cadre
-      const want = state.finished ? 'summary' : (state.poll && state.poll.results ? 'pollres' : null);
+      const want = state.finished ? 'summary' : (state.pollView && state.pollView.ids && state.pollView.ids.length ? 'pollres' : null);
       if (want) { if (ovPersist !== want) { ovPersist = want; ovTimed = null; } showOv(want, state); }
       else if (ovPersist) { ovPersist = null; hideOv(); }
       renderPoll(state);
