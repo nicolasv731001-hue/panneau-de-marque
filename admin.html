@@ -117,6 +117,10 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
 .viewers-big b { font-family:var(--font-num); font-size:1.7rem; color:var(--clock); }
 .viewers-big em { font-style:normal; font-size:.78rem; color:var(--accent); }
 .cp-title { margin:4px 0 0; text-align:left; }
+.hgrp button small { display:block; font-size:.58rem; font-weight:700; line-height:1; margin-top:3px; opacity:.9; letter-spacing:.02em; }
+.hgrp button { line-height:1.1; }
+.fxq .fx-btn { font-size:.74rem !important; }
+.fxq .fx-btn b { font-size:1.6rem !important; }
 .fxq { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
 .fxq .fx-btn { padding:6px 2px; font-size:.65rem; }
 .fxq .fx-btn b { font-size:1.35rem; }
@@ -432,13 +436,13 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
       <span class="vpill" title="Spectateurs connectés (QR code)">👥 <b id="viewers">0</b></span>
       <span id="conn-dot" title="Connexion au serveur"></span>
       <span id="offline-msg" title="Le serveur n'est pas joignable">⚠️ HORS LIGNE · mode secours</span>
-      <button onclick="openOpts()" style="background:#0f766e" title="Affichage &amp; options en direct">🎛️</button>
-      <button onclick="openHelp()" style="background:var(--btn);color:var(--text)" title="Raccourcis clavier">⌨️</button>
-      <button onclick="cycleTheme()" style="background:var(--btn);color:var(--text)" title="Changer de thème">🎨</button>
-      <button onclick="openScreen()" style="background:var(--accent);" title="Ouvrir l'écran de projection">📺</button>
-      <button onclick="showQR()" style="background:#6f42c1;" title="Afficher le QR code">📱</button>
-      <button onclick="generatePDF()" style="background:var(--success);">📄</button>
-      <button onclick="powerOff()" style="background:#7a1f1f;" title="Éteindre le panneau">⏻</button>
+      <button onclick="openOpts()" style="background:#0f766e" title="Affichage &amp; options en direct">🎛️<small>Options</small></button>
+      <button onclick="openHelp()" style="background:var(--btn);color:var(--text)" title="Raccourcis clavier">⌨️<small>Touches</small></button>
+      <button onclick="cycleTheme()" style="background:var(--btn);color:var(--text)" title="Changer de thème">🎨<small>Thème</small></button>
+      <button onclick="openScreen()" style="background:var(--accent);" title="Ouvrir l'écran de projection">📺<small>Écran</small></button>
+      <button onclick="showQR()" style="background:#6f42c1;" title="Afficher le QR code">📱<small>QR</small></button>
+      <button onclick="generatePDF()" style="background:var(--success);">📄<small>PDF</small></button>
+      <button onclick="powerOff()" style="background:#7a1f1f;" title="Éteindre le panneau">⏻<small>Éteindre</small></button>
     </div>
   </header>
 
