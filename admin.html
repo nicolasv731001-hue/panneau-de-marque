@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="robots" content="noindex">
-<title>Console animateur - Panneau de marque</title>
+<title>Arena Live · Console animateur</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -135,6 +135,7 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
   .config-main-grid { grid-template-columns:1fr; }
   header { padding:0 8px; } header button { padding:8px 9px; }
 }
+.sport-rules{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.85rem;line-height:1.45}.sport-rules .sr-sum{color:var(--accent);margin:4px 0 6px;font-size:.8rem}.sport-rules .sr-txt{color:var(--muted);max-height:160px;overflow:auto}
 </style>
 </head>
 <body>
@@ -154,27 +155,13 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
 <!-- CONFIG -->
 <div id="config-screen">
   <div class="config-container">
-    <h1 style="text-align:center;color:var(--accent);margin:0 0 20px;font-size:1.5rem">SCOREBOARD ELITE PRO — EN DIRECT</h1>
+    <h1 style="text-align:center;color:var(--accent);margin:0 0 20px;font-size:1.5rem">ARENA LIVE</h1>
     <div class="config-main-grid">
       <div>
         <div class="config-section">
           <h3>🏆 CHOIX DU SPORT</h3>
-          <select id="sport-preset" onchange="applyPreset()" style="color:var(--warning);font-size:1.1rem;font-weight:bold;">
-            <option value="handball">🤾 Handball</option>
-            <option value="football">⚽ Football</option>
-            <option value="basket">🏀 Basketball</option>
-            <option value="rugby">🏉 Rugby</option>
-            <option value="volley">🏐 Volley-ball</option>
-            <option value="foot_us">🏈 Football Américain</option>
-            <option value="hockey">🏒 Hockey sur Glace</option>
-            <option value="waterpolo">🤽 Water-Polo</option>
-            <option value="futsal">👟 Futsal</option>
-            <option value="floorball">🏒 Floorball</option>
-            <option value="lacrosse">🥍 Lacrosse</option>
-            <option value="netball">🏐 Netball</option>
-            <option value="gaelic">🏐 Foot Gaélique</option>
-            <option value="baseball">⚾ Baseball</option>
-          </select>
+          <select id="sport-preset" onchange="applyPreset()" style="color:var(--warning);font-size:1.1rem;font-weight:bold;"></select>
+          <div id="sport-rules" class="sport-rules"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div class="config-section">
@@ -229,7 +216,7 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
         <div class="config-section">
           <h3>⚙️ RÉGLAGES MATCH</h3>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;">
-            <div><label>Min</label><input type="number" id="period-dur" value="30" min="0"></div>
+            <div><label>Min (0 = sans chrono)</label><input type="number" id="period-dur" value="30" min="0"></div>
             <div><label>Périodes</label><input type="number" id="period-count" value="2" min="1"></div>
             <div><label>T. Morts</label><input type="number" id="cfg-tm-count" value="3" min="0"></div>
             <div><label>Excl (s)</label><input type="number" id="ex-dur" value="120" min="1"></div>
@@ -345,21 +332,61 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
 <script src="/live.js"></script>
 <script>
 const SPORTS = {
-  handball: { p:2, d:30, tm:3, pts:[{l:'BUT',v:1}] },
-  football: { p:2, d:45, tm:0, pts:[{l:'BUT',v:1}] },
-  basket: { p:4, d:10, tm:5, pts:[{l:'LF (1)',v:1},{l:'TIR (2)',v:2},{l:'3 PTS',v:3}] },
-  rugby: { p:2, d:40, tm:0, pts:[{l:'ESSAI (5)',v:5},{l:'TRANS (2)',v:2},{l:'PEN (3)',v:3}] },
-  volley: { p:5, d:25, tm:2, pts:[{l:'POINT',v:1}] },
-  foot_us: { p:4, d:15, tm:3, pts:[{l:'TD (6)',v:6},{l:'FG (3)',v:3},{l:'PAT (1)',v:1}] },
-  hockey: { p:3, d:20, tm:1, pts:[{l:'BUT',v:1}] },
-  waterpolo: { p:4, d:8, tm:2, pts:[{l:'BUT',v:1}] },
-  futsal: { p:2, d:20, tm:1, pts:[{l:'BUT',v:1}] },
-  floorball: { p:3, d:20, tm:1, pts:[{l:'BUT',v:1}] },
-  lacrosse: { p:4, d:15, tm:2, pts:[{l:'BUT',v:1}] },
-  netball: { p:4, d:15, tm:2, pts:[{l:'BUT',v:1}] },
-  gaelic: { p:2, d:35, tm:0, pts:[{l:'BUT (3)',v:3},{l:'POINT (1)',v:1}] },
-  baseball: { p:9, d:0, tm:0, pts:[{l:'RUN',v:1}] }
+  handball: {"n":"Handball","e":"🤾","g":"Collectifs","p":2,"d":30,"tm":3,"ex":120,"cards":{"yellow":1,"red":1,"blue":1,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"2 équipes de 7 (6 joueurs + 1 gardien), 2 mi-temps de 30 min. On marque en lançant le ballon dans le but adverse ; interdit de marcher plus de 3 pas ou de reprendre le ballon à 2 mains (double dribble). Carton jaune = avertissement, 2 min de suspension (exclusion) pour faute répétée ou comportement antisportif, rouge = exclusion définitive, bleu = rapport (faute grave). 3 temps morts par match (1 min), max 2 par mi-temps. Jet de 7 m = penalty."},
+  football: {"n":"Football","e":"⚽","g":"Collectifs","p":2,"d":45,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"11 contre 11, 2 mi-temps de 45 min + arrêts de jeu. Le ballon doit franchir entièrement la ligne de but. Interdit de toucher le ballon de la main (sauf gardien dans sa surface). Hors-jeu si un attaquant est plus près de la ligne de but que l'avant-dernier défenseur au moment de la passe. Carton jaune = avertissement (2 jaunes = rouge), rouge = expulsion sans remplacement. Prolongations 2×15 min puis tirs au but si égalité en coupe."},
+  futsal: {"n":"Futsal","e":"👟","g":"Collectifs","p":2,"d":20,"tm":1,"ex":120,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"5 contre 5 (4 + gardien) en salle, 2 × 20 min chrono arrêté. Rotations illimitées, touche au pied, pas de hors-jeu. Une équipe est sanctionnée au 6e cumul de fautes par mi-temps (coup franc direct sans mur). Carton rouge = exclusion : l'équipe joue à 4 pendant 2 min ou jusqu'à ce que l'adversaire marque. 1 temps mort d'1 min par mi-temps."},
+  foot7: {"n":"Football à 7 / 8","e":"⚽","g":"Collectifs","p":2,"d":25,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":1,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"Format réduit sur demi-terrain (7 ou 8 joueurs), 2 mi-temps de 20-30 min. Règles du football adaptées : hors-jeu souvent supprimé ou limité, remplacements volants. Le carton blanc (réglage) = exclusion temporaire de 10 min pour comportement antisportif, très utilisé en loisir et en jeunes."},
+  basket: {"n":"Basketball","e":"🏀","g":"Collectifs","p":4,"d":10,"tm":5,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"LF (1)","v":1},{"l":"TIR (2)","v":2},{"l":"3 PTS","v":3}],"w":"QUART-TEMPS","r":"5 contre 5, 4 quart-temps de 10 min (FIBA) ou 12 min (NBA). Panier normal = 2 pts, derrière la ligne à 3 pts = 3 pts, lancer-franc = 1 pt. 24 s pour tirer, 8 s pour passer le milieu, 3 s dans la raquette. 5 fautes personnelles = sortie ; 5 fautes d'équipe par quart = lancers francs. 2 temps morts en 1re mi-temps, 3 en 2e, 2 en prolongation (5 min)."},
+  basket3x3: {"n":"Basket 3x3","e":"🏀","g":"Collectifs","p":1,"d":10,"tm":1,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"1 PT","v":1},{"l":"2 PTS","v":2}],"w":"MATCH","r":"3 contre 3 sur un demi-terrain, 1 seul panier. Un match dure 10 min ou s'arrête dès qu'une équipe atteint 21 points. Tir intérieur = 1 pt, derrière l'arc = 2 pts. 12 s pour tirer. Prolongation : première équipe à 2 points. 1 temps mort par équipe."},
+  rugby: {"n":"Rugby à XV","e":"🏉","g":"Collectifs","p":2,"d":40,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"ESSAI (5)","v":5},{"l":"TRANS (2)","v":2},{"l":"PEN (3)","v":3},{"l":"DROP (3)","v":3}],"w":"MI-TEMPS","r":"15 contre 15, 2 mi-temps de 40 min. Essai = 5 pts (aplatir derrière la ligne d'en-but), transformation = 2 pts, pénalité ou drop = 3 pts. Passes vers l'arrière seulement, plaquage sous les épaules. Carton jaune = 10 min hors du terrain, rouge = expulsion définitive. Bonus offensif = 4 essais ou +, bonus défensif = défaite de 7 pts ou moins."},
+  rugby7: {"n":"Rugby à 7","e":"🏉","g":"Collectifs","p":2,"d":7,"tm":0,"ex":120,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"ESSAI (5)","v":5},{"l":"TRANS (2)","v":2},{"l":"PEN (3)","v":3}],"w":"MI-TEMPS","r":"7 contre 7, 2 mi-temps de 7 min (finale 10 min). Mêmes points que le XV mais jeu très rapide : transformation en drop dans les 30 s. Carton jaune = 2 min hors du terrain, rouge = expulsion. Pas de mêlée longue (mêlées à 3)."},
+  rugby13: {"n":"Rugby à XIII","e":"🏉","g":"Collectifs","p":2,"d":40,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"ESSAI (4)","v":4},{"l":"TRANS (2)","v":2},{"l":"PEN (2)","v":2},{"l":"DROP (1)","v":1}],"w":"MI-TEMPS","r":"13 contre 13, 2 × 40 min. Essai = 4 pts, transformation = 2, pénalité = 2, drop = 1. Après 6 plaquages, la possession change (règle des 6 tackles). Pas de ruck : le plaqué se relève et rejoue le ballon au pied."},
+  foot_us: {"n":"Football américain","e":"🏈","g":"Collectifs","p":4,"d":15,"tm":3,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"TD (6)","v":6},{"l":"FG (3)","v":3},{"l":"PAT (1)","v":1},{"l":"2PT (2)","v":2},{"l":"SAFETY (2)","v":2}],"w":"QUART-TEMPS","r":"11 contre 11, 4 quart-temps de 15 min chrono arrêté. Touchdown = 6 pts + transformation (1 pt au pied ou 2 pts à la course/passe). Field goal = 3 pts, safety = 2 pts. L'attaque a 4 essais (downs) pour avancer de 10 yards, sinon la balle change de camp. 3 temps morts par mi-temps."},
+  gaelic: {"n":"Football gaélique","e":"☘️","g":"Collectifs","p":2,"d":35,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":1,"white":0,"prison":0},"pts":[{"l":"BUT (3)","v":3},{"l":"POINT (1)","v":1}],"w":"MI-TEMPS","r":"15 contre 15, 2 × 35 min (adultes : 30). Le ballon rond se joue au pied et à la main. But sous la barre (filet) = 3 pts, au-dessus de la barre = 1 pt. Carton noir = 10 min d'exclusion, jaune = avertissement, rouge = expulsion. Pas plus de 4 pas avec le ballon en main."},
+  hurling: {"n":"Hurling","e":"🏑","g":"Collectifs","p":2,"d":35,"tm":0,"ex":600,"cards":{"yellow":1,"red":1,"blue":1,"white":0,"prison":0},"pts":[{"l":"BUT (3)","v":3},{"l":"POINT (1)","v":1}],"w":"MI-TEMPS","r":"Sport irlandais à 15 avec un bâton (hurley) et une petite balle (sliotar). Même système de points que le foot gaélique : but = 3 pts, au-dessus de la barre = 1 pt. Le ballon peut être porté sur le bâton, frappé de volée ou à terre. 2 × 35 min."},
+  aussie: {"n":"Football australien","e":"🏉","g":"Collectifs","p":4,"d":20,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"GOAL (6)","v":6},{"l":"BEHIND (1)","v":1}],"w":"QUART-TEMPS","r":"18 contre 18 sur un grand ovale, 4 quarts de 20 min (temps additionnel). Goal (entre les 2 grands poteaux) = 6 pts, behind (entre un grand et un petit poteau) = 1 pt. Le ballon se frappe au pied ou se passe au poing. Le « mark » (réception directe d'un coup de pied) donne un coup franc."},
+  hockey: {"n":"Hockey sur glace","e":"🏒","g":"Collectifs","p":3,"d":20,"tm":1,"ex":120,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"PÉRIODE","r":"6 contre 6 (5 + gardien), 3 périodes de 20 min chrono arrêté. Pénalité mineure = 2 min (le joueur sort, l'équipe joue en infériorité jusqu'à la fin des 2 min ou un but encaissé), majeure = 5 min, inconduite = 10 min. Hors-jeu et dégagement interdit. 1 temps mort de 30 s par équipe. Prolongation 3×3 puis tirs au but."},
+  hockey_gazon: {"n":"Hockey sur gazon","e":"🏑","g":"Collectifs","p":4,"d":15,"tm":0,"ex":300,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"QUART-TEMPS","r":"11 contre 11, 4 quarts de 15 min. On marque uniquement depuis le cercle de tir. Balle jouée avec la face plate de la crosse, pas de jeu du pied. Carton vert = 2 min d'exclusion, jaune = 5 à 10 min, rouge = expulsion définitive."},
+  roller_hockey: {"n":"Roller hockey","e":"🛼","g":"Collectifs","p":2,"d":25,"tm":1,"ex":120,"cards":{"yellow":0,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"Hockey sur patins à roulettes, 5 joueurs dont un gardien, 2 × 25 min. Bleu = 2 min d'exclusion, rouge = expulsion définitive. Les fautes cumulées (10 par mi-temps) donnent un coup franc direct."},
+  waterpolo: {"n":"Water-polo","e":"🤽","g":"Collectifs","p":4,"d":8,"tm":2,"ex":20,"cards":{"yellow":0,"red":1,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"QUART-TEMPS","r":"7 contre 7 (6 + gardien) en piscine, 4 quarts de 8 min chrono arrêté. Le ballon se joue d'une seule main (sauf gardien) ; interdit de toucher le fond. 30 s pour tirer. Exclusion temporaire de 20 s pour faute ordinaire grave, expulsion définitive après 3 fautes personnelles. Penalty à 5 m."},
+  floorball: {"n":"Floorball","e":"🏒","g":"Collectifs","p":3,"d":20,"tm":1,"ex":120,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"PÉRIODE","r":"5 contre 5 + gardien, 3 × 20 min chrono arrêté, crosse légère et balle perforée. Pénalité de 2 min (mineure) ou 5 min (majeure). Pas de crosse levée au-dessus de la taille. 1 temps mort par équipe."},
+  lacrosse: {"n":"Lacrosse","e":"🥍","g":"Collectifs","p":4,"d":15,"tm":2,"ex":60,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":1},"pts":[{"l":"BUT","v":1}],"w":"QUART-TEMPS","r":"10 contre 10 (hommes, terrain) ou 12 contre 12 (femmes). 4 quarts de 15 min. La balle est portée et lancée avec une crosse à poche. Pénalités chronométrées de 30 s à 3 min selon la gravité. 90 s de temps additionnel avant tir (shot clock en jeu pro)."},
+  netball: {"n":"Netball","e":"🏐","g":"Collectifs","p":4,"d":15,"tm":2,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"QUART-TEMPS","r":"7 contre 7, 4 quarts de 15 min. Pas de dribble : on passe avec 3 s max, on ne court pas avec le ballon. Chaque joueuse a une zone limitée. On marque en lançant dans l'anneau depuis le cercle de tir. Jeu sans contact."},
+  korfball: {"n":"Korfball","e":"🧺","g":"Collectifs","p":2,"d":30,"tm":2,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"Sport mixte à 4 hommes + 4 femmes par équipe, 2 × 30 min. On marque dans un panier sans panneau haut de 3,5 m. Interdit de tirer si un adversaire de même sexe est actif. Changement de rôle attaque/défense après 2 buts."},
+  ultimate: {"n":"Ultimate frisbee","e":"🥏","g":"Collectifs","p":2,"d":45,"tm":2,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"BUT","v":1}],"w":"MI-TEMPS","r":"7 contre 7. Marque en réceptionnant le disque dans la zone d'en-but adverse. Interdit de courir avec le disque : on pivote et on passe en 10 s. Esprit du jeu : pas d'arbitre, les joueurs règlent eux-mêmes. Matchs au premier à 15 points ou temps limité."},
+  baseball: {"n":"Baseball","e":"⚾","g":"Collectifs","p":9,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"RUN","v":1}],"w":"MANCHE","r":"9 contre 9, 9 manches (innings). Chaque manche : attaque puis défense. Le batteur frappe, parcourt les 4 bases ; chaque joueur qui touche le marbre (home) marque 1 point. 3 retraits (outs) = fin de la demi-manche. 3 prises (strikes) = retrait, 4 balles = but sur balles. Victoire à celui qui a le plus de points après 9 manches."},
+  softball: {"n":"Softball","e":"🥎","g":"Collectifs","p":7,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"RUN","v":1}],"w":"MANCHE","r":"Variante du baseball avec balle plus grosse, lancer en bras de moulinet, terrain réduit. 7 manches, même système de points : 1 point par joueur qui touche le marbre. 3 retraits par demi-manche."},
+  kabaddi: {"n":"Kabaddi","e":"🤼","g":"Collectifs","p":2,"d":20,"tm":2,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"TOUCHE","v":1},{"l":"BONUS","v":1},{"l":"ALL OUT","v":2}],"w":"MI-TEMPS","r":"7 contre 7. Un raider va toucher des défenseurs sans reprendre souffle (il répète « kabaddi ») puis revient dans son camp. Chaque défenseur touché = 1 pt. « All out » (toute l'équipe éliminée) = 2 pts bonus. 2 × 20 min."},
+  volley: {"n":"Volley-ball","e":"🏐","g":"Filet & raquette","p":5,"d":25,"tm":2,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"6 contre 6, au meilleur des 5 sets. Chaque set se joue en 25 points (15 pour le 5e) avec 2 points d'écart. Point à chaque échange (rally-point). 3 touches maximum par équipe, pas de double touche consécutive. 2 temps morts par set, 6 remplacements. Rotation après avoir récupéré le service."},
+  beachvolley: {"n":"Beach-volley","e":"🏖️","g":"Filet & raquette","p":3,"d":21,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"2 contre 2 sur sable, au meilleur des 3 sets. Sets en 21 points (15 pour le 3e) avec 2 points d'écart. Changement de côté tous les 7 points (5 au 3e). Pas de remplaçant, 1 temps mort par set."},
+  badminton: {"n":"Badminton","e":"🏸","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"Simple ou double, au meilleur des 3 sets de 21 points, avec 2 points d'écart (plafond à 30). Point à chaque échange. Le volant tombe dans le terrain = point. Intervalle de 60 s à 11 points et de 2 min entre les sets."},
+  tt: {"n":"Tennis de table","e":"🏓","g":"Filet & raquette","p":5,"d":0,"tm":1,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"MANCHE","r":"Au meilleur des 5 (ou 7) manches de 11 points avec 2 points d'écart. Le service change tous les 2 points. Le service doit rebondir dans son camp puis dans celui de l'adversaire. 1 temps mort d'1 min par match."},
+  tennis: {"n":"Tennis","e":"🎾","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"JEU","v":1}],"w":"SET","r":"Au meilleur des 3 (ou 5) sets. Un jeu se gagne à 4 points (15-30-40-jeu) avec 2 points d'écart ; un set = 6 jeux avec 2 d'écart (jeu décisif à 6-6). Ici le panneau compte les jeux : on peut ajouter les sets avec le bouton de période. Service alterné à chaque jeu."},
+  padel: {"n":"Padel","e":"🎾","g":"Filet & raquette","p":3,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"JEU","v":1}],"w":"SET","r":"2 contre 2, au meilleur des 3 sets. Comptage du tennis (15-30-40, point d'or possible à 40-40). Les balles peuvent rebondir sur les parois après le sol. Service par en dessous, au niveau de la taille."},
+  squash: {"n":"Squash","e":"🥒","g":"Filet & raquette","p":5,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"MANCHE","r":"Au meilleur des 5 manches de 11 points avec 2 points d'écart. Point à chaque échange. La balle doit toucher le mur frontal au-dessus de la ligne basse. Let / stroke décidés par l'arbitre en cas de gêne."},
+  pelote: {"n":"Pelote basque","e":"🎾","g":"Filet & raquette","p":1,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"PARTIE","r":"Se joue en 30, 40 ou 50 points selon les spécialités (main nue, pala, cesta punta). On marque un point quand l'adversaire ne renvoie pas la pelote avant le 2e rebond ou la renvoie hors zone. Matchs en 1 manche ou 3 manches."},
+  sepak: {"n":"Sepak takraw","e":"🦶","g":"Filet & raquette","p":3,"d":21,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"Volley au pied : 3 contre 3, ballon de rotin, on joue du pied, genou, poitrine et tête (pas de main). Au meilleur des 3 sets de 21 points (point à chaque échange, 2 d'écart). Maximum 3 touches par équipe."},
+  boxe: {"n":"Boxe","e":"🥊","g":"Combat","p":3,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"ROUND","r":"Rounds de 3 min (amateur 3×3, pro jusqu'à 12×3) avec 1 min de repos. Les juges attribuent en général 10 pts au vainqueur du round et 9 ou moins au perdant. Un KO (10 secondes au sol) ou arrêt de l'arbitre met fin au combat. Avertissements / jaune = déduction de point."},
+  judo: {"n":"Judo","e":"🥋","g":"Combat","p":1,"d":4,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"IPPON","v":10},{"l":"WAZA-ARI","v":1}],"w":"COMBAT","r":"Combat de 4 min (adultes), temps additionnel (golden score) en cas d'égalité. Ippon (projection nette, immobilisation 20 s, abandon) = victoire immédiate ; waza-ari = presque ippon (2 waza-ari ne font plus ippon). Chaque shido (pénalité) ; le 3e shido = perte. Le jaune du panneau sert à noter les shidos."},
+  taekwondo: {"n":"Taekwondo","e":"🥋","g":"Combat","p":3,"d":2,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"1 PT","v":1},{"l":"2 PTS","v":2},{"l":"3 PTS","v":3},{"l":"4 PTS","v":4},{"l":"5 PTS","v":5}],"w":"ROUND","r":"3 rounds de 2 min, 1 min de repos. Coup de pied ou de poing au plastron = 1 pt (poing) ou 2 pts (pied) ; coup de pied retourné = 4 pts ; coup de pied à la tête = 3 pts, retourné à la tête = 5 pts. KO ou 12 points d'écart = victoire anticipée."},
+  escrime: {"n":"Escrime","e":"🤺","g":"Combat","p":3,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"TOUCHE","v":1}],"w":"ROUND","r":"Épée, fleuret ou sabre. Match en 3 périodes de 3 min ou jusqu'à 15 touches (5 en poule). Chaque touche valable = 1 point. Le jaune du panneau signale un avertissement, rouge = pénalité (point à l'adversaire)."},
+  lutte: {"n":"Lutte","e":"🤼","g":"Combat","p":2,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"1 PT","v":1},{"l":"2 PTS","v":2},{"l":"4 PTS","v":4},{"l":"5 PTS","v":5}],"w":"PÉRIODE","r":"2 périodes de 3 min. Points : prise simple (sortir l'adversaire / contrôle) = 1-2 pts, projection = 4 pts, projection de grande amplitude = 5 pts. Victoire immédiate par tombé (épaules au sol) ou supériorité technique de 10 points d'écart."},
+  mma: {"n":"MMA / Pancrase","e":"🥊","g":"Combat","p":3,"d":5,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"ROUND","r":"Rounds de 5 min (3 ou 5 rounds). Victoire par KO, soumission, arrêt médical ou décision des juges (10-9 par round). Points de pénalité pour coups interdits (yeux, aine, nuque)."},
+  petanque: {"n":"Pétanque","e":"🎯","g":"Autres","p":1,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"+1","v":1},{"l":"+2","v":2},{"l":"+3","v":3}],"w":"PARTIE","r":"Doublettes (2×2) ou triplettes (3×3). Chaque équipe lance des boules pour se rapprocher du cochonnet. À la fin de la mène, l'équipe qui a les boules les plus proches marque autant de points que de boules mieux placées que la meilleure adverse. Partie en 13 points."},
+  flechettes: {"n":"Fléchettes","e":"🎯","g":"Autres","p":1,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"-1 PT","v":1}],"w":"LEG","r":"Partie en 301 ou 501 : on part de ce total et on descend jusqu'à exactement 0, en terminant par un double. Trois fléchettes par volée. Ici le panneau compte les manches (legs) gagnées. Le premier à X legs gagne le set."},
+  chrono: {"n":"Compétition libre","e":"⏱️","g":"Autres","p":1,"d":10,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"+1","v":1},{"l":"+2","v":2},{"l":"+3","v":3},{"l":"+5","v":5}],"w":"PÉRIODE","r":"Panneau libre pour tout autre jeu : un chrono, des points +1/+2/+3/+5, et les sanctions de votre choix. Réglez durée, nombre de périodes et sanctions comme vous voulez."}
 };
+function buildSportSelect() {
+  const sel = document.getElementById('sport-preset'); sel.innerHTML = '';
+  const groups = {};
+  Object.keys(SPORTS).forEach((k) => {
+    const s = SPORTS[k]; const g = groups[s.g] || (groups[s.g] = document.createElement('optgroup'));
+    g.label = s.g; const o = document.createElement('option'); o.value = k; o.textContent = s.e + ' ' + s.n; g.appendChild(o);
+  });
+  Object.keys(groups).forEach((g) => sel.appendChild(groups[g]));
+}
+buildSportSelect();
+window.addEventListener('DOMContentLoaded', () => { try { showRules(); } catch (e) {} });
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -568,14 +595,23 @@ function sendMsg(text) {
 
 function applyPreset() {
   const s = SPORTS[$('sport-preset').value] || SPORTS.handball;
-  $('period-dur').value = s.d; $('period-count').value = s.p; $('cfg-tm-count').value = s.tm;
+  $('period-dur').value = s.d; $('period-count').value = s.p; $('cfg-tm-count').value = s.tm; $('ex-dur').value = s.ex || 120;
+  $('chk-yellow').checked = !!s.cards.yellow; $('chk-red').checked = !!s.cards.red; $('chk-blue').checked = !!s.cards.blue;
+  $('chk-white').checked = !!s.cards.white; $('chk-prison').checked = !!s.cards.prison;
+  showRules();
+}
+function showRules() {
+  const s = SPORTS[$('sport-preset').value]; if (!s) return;
+  const clock = s.d ? s.p + ' × ' + s.d + ' min' : s.p + ' ' + s.w.toLowerCase() + (s.p > 1 ? 's' : '') + ' (sans chrono)';
+  const ex = s.cards.prison ? ' · exclusion proposée : ' + (s.ex >= 60 ? (s.ex / 60) + ' min' : s.ex + ' s') : '';
+  $('sport-rules').innerHTML = '<b>📖 Règles — ' + esc(s.n) + '</b><div class="sr-sum">Format proposé : ' + clock + (s.tm ? ' · ' + s.tm + ' temps mort(s)' : '') + ex + ' <i>(modifiable ci-dessous)</i></div><div class="sr-txt">' + esc(s.r) + '</div>';
 }
 function testSound(id) { Live.playKey($(id).value); }
 function playSound(kind) { Live.play(kind, S); }
 
 function fillConfig(s) {
   theme = s.theme || 'nuit'; Live.setTheme(theme); markTheme();
-  $('sport-preset').value = s.sport;
+  $('sport-preset').value = s.sport; showRules();
   $('cfg-name-h').value = s.teams.h.name; $('cfg-name-a').value = s.teams.a.name;
   $('cfg-color-h').value = s.teams.h.color; $('cfg-color-a').value = s.teams.a.color;
   $('list-h').value = s.teams.h.players.join('\n'); $('list-a').value = s.teams.a.players.join('\n');
@@ -973,7 +1009,7 @@ function generatePDF() {
   });
 
   const pages = doc.internal.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(8); doc.text(`Page ${i} sur ${pages} - Scoreboard Elite Pro`, 105, 290, { align:'center' }); }
+  for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(8); doc.text(`Page ${i} sur ${pages} - Arena Live`, 105, 290, { align:'center' }); }
   doc.save(`Rapport_${clean(nameH)}_vs_${clean(nameA)}.pdf`);
 }
 

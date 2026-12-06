@@ -342,6 +342,16 @@
     { k: 'feu', n: 'Feu', c: 'linear-gradient(135deg,#ff8a2b,#4a0a06)' },
     { k: 'glace', n: 'Glace', c: 'linear-gradient(135deg,#ffffff,#a9cdf7)' },
     { k: 'jour', n: 'Jour', c: 'linear-gradient(135deg,#ffffff,#d9dde5)' },
+    { k: 'rose', n: 'Rose', c: 'linear-gradient(135deg,#ff5fb0,#4a0b30)' },
+    { k: 'violet', n: 'Violet', c: 'linear-gradient(135deg,#8b5cf6,#1b0b4a)' },
+    { k: 'ocean', n: 'Océan', c: 'linear-gradient(135deg,#19d3d8,#064a5c)' },
+    { k: 'bordeaux', n: 'Bordeaux', c: 'linear-gradient(135deg,#b3213f,#2a0612)' },
+    { k: 'carbone', n: 'Carbone', c: 'linear-gradient(135deg,#ff8a3d,#16181c 60%)' },
+    { k: 'oled', n: 'Noir pur', c: 'linear-gradient(135deg,#3ddc97,#000 55%)' },
+    { k: 'citron', n: 'Citron', c: 'linear-gradient(135deg,#d4ff3a,#141a00 60%)' },
+    { k: 'menthe', n: 'Menthe', c: 'linear-gradient(135deg,#ffffff,#8fe0bd)' },
+    { k: 'lavande', n: 'Lavande', c: 'linear-gradient(135deg,#ffffff,#b9a2f7)' },
+    { k: 'sable', n: 'Sable', c: 'linear-gradient(135deg,#fffaf0,#e0c48c)' },
   ];
   const setTheme = (k) => { document.documentElement.dataset.theme = THEMES.some((t) => t.k === k) ? k : 'nuit'; };
 
@@ -363,7 +373,8 @@
     return { rem: Math.max(0, c.base - d), el: c.elapsed + Math.min(d, c.base) };
   }
 
-  const periodWord = (sport) => ({ volley: 'SET', baseball: 'MANCHE' }[sport] || 'PÉRIODE');
+  const PERIOD_WORDS = {"handball": "MI-TEMPS", "football": "MI-TEMPS", "futsal": "MI-TEMPS", "foot7": "MI-TEMPS", "basket": "QUART-TEMPS", "basket3x3": "MATCH", "rugby": "MI-TEMPS", "rugby7": "MI-TEMPS", "rugby13": "MI-TEMPS", "foot_us": "QUART-TEMPS", "gaelic": "MI-TEMPS", "hurling": "MI-TEMPS", "aussie": "QUART-TEMPS", "hockey": "PÉRIODE", "hockey_gazon": "QUART-TEMPS", "roller_hockey": "MI-TEMPS", "waterpolo": "QUART-TEMPS", "floorball": "PÉRIODE", "lacrosse": "QUART-TEMPS", "netball": "QUART-TEMPS", "korfball": "MI-TEMPS", "ultimate": "MI-TEMPS", "baseball": "MANCHE", "softball": "MANCHE", "kabaddi": "MI-TEMPS", "volley": "SET", "beachvolley": "SET", "badminton": "SET", "tt": "MANCHE", "tennis": "SET", "padel": "SET", "squash": "MANCHE", "pelote": "PARTIE", "sepak": "SET", "boxe": "ROUND", "judo": "COMBAT", "taekwondo": "ROUND", "escrime": "ROUND", "lutte": "PÉRIODE", "mma": "ROUND", "petanque": "PARTIE", "flechettes": "LEG", "chrono": "PÉRIODE"};
+  const periodWord = (sport) => PERIOD_WORDS[sport] || 'PÉRIODE';
 
   function play(kind, state) {
     const k = state && state.sounds && state.sounds[kind];

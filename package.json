@@ -1,5 +1,5 @@
 {
-  "name": "panneau-de-marque-live",
+  "name": "arena-live",
   "version": "1.0.0",
   "description": "Panneau de marque en direct : QR code spectateurs, écran de projection, console animateur",
   "main": "server.js",

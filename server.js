@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Panneau de marque en direct — serveur sans dépendance (Node >= 18).
+ * Arena Live — serveur sans dépendance (Node >= 18).
  *
  *  /          page publique (spectateurs, via QR code)
  *  /ecran     écran de projection (2e écran de l'animateur)
@@ -188,6 +188,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`Panneau de marque sur http://localhost:${PORT}  (admin : /admin)`));
+server.listen(PORT, () => console.log(`Arena Live sur http://localhost:${PORT}  (admin : /admin)`));
 
 process.on('SIGTERM', () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });
