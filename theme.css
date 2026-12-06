@@ -1,0 +1,80 @@
+/* Thèmes : l'animateur en choisit un, il s'applique partout (data-theme sur <html>) */
+:root {
+  --font: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-num: 'Barlow Condensed', 'Oswald', 'Arial Narrow', Impact, sans-serif;
+  --success: var(--ok);
+  --warning: var(--clock);
+}
+
+:root, [data-theme="nuit"] {
+  --bg: radial-gradient(ellipse at 50% -10%, #1f2b4a 0%, #0a0d16 62%, #05070c 100%);
+  --surface: rgba(255,255,255,.055); --surface2: rgba(255,255,255,.10); --border: rgba(255,255,255,.11);
+  --text: #f4f6fb; --muted: #8f9ab0; --accent: #5aa9ff; --clock: #ffd23f; --score: #ffffff;
+  --ok: #2ecc71; --danger: #ff4d5e; --overlay: rgba(5,7,12,.90); --toast: rgba(10,13,22,.96);
+  --input: #0b0f19; --btn: #1d2740; --shadow: 0 12px 34px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+[data-theme="stade"] {
+  --bg: radial-gradient(ellipse at 50% -10%, #17703a 0%, #0a3a1e 55%, #052212 100%);
+  --surface: rgba(255,255,255,.08); --surface2: rgba(255,255,255,.14); --border: rgba(255,255,255,.18);
+  --text: #f3fff6; --muted: #a6cdb3; --accent: #8dffae; --clock: #ffe14d; --score: #ffffff;
+  --ok: #2ecc71; --danger: #ff5d5d; --overlay: rgba(3,25,12,.92); --toast: rgba(4,32,16,.96);
+  --input: #04200f; --btn: #0f5a2c; --shadow: 0 12px 34px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+[data-theme="arena"] {
+  --bg: radial-gradient(ellipse at 50% -10%, #1747c9 0%, #0a1c5c 55%, #030821 100%);
+  --surface: rgba(255,255,255,.07); --surface2: rgba(255,255,255,.13); --border: rgba(140,180,255,.25);
+  --text: #f2f7ff; --muted: #9db4e6; --accent: #4fd8ff; --clock: #00e5ff; --score: #ffffff;
+  --ok: #2ee6a6; --danger: #ff4f7a; --overlay: rgba(2,8,33,.92); --toast: rgba(4,12,48,.96);
+  --input: #040c30; --btn: #14357e; --shadow: 0 12px 34px rgba(0,0,30,.5);
+  color-scheme: dark;
+}
+[data-theme="sunset"] {
+  --bg: linear-gradient(160deg, #2a0a4d 0%, #7a1f5c 50%, #e8590c 115%);
+  --surface: rgba(0,0,0,.28); --surface2: rgba(0,0,0,.40); --border: rgba(255,255,255,.2);
+  --text: #fff6ee; --muted: #f0c4b0; --accent: #ffc27a; --clock: #ffe066; --score: #ffffff;
+  --ok: #4be39a; --danger: #ff5a6e; --overlay: rgba(30,6,40,.9); --toast: rgba(40,8,48,.96);
+  --input: #2a0a3a; --btn: #7a1f5c; --shadow: 0 12px 34px rgba(30,0,30,.45);
+  color-scheme: dark;
+}
+[data-theme="neon"] {
+  --bg: radial-gradient(ellipse at 50% -10%, #2a0a4a 0%, #0b0220 55%, #04010d 100%);
+  --surface: rgba(255,255,255,.04); --surface2: rgba(255,43,214,.14); --border: rgba(0,240,255,.35);
+  --text: #f6eeff; --muted: #a894d6; --accent: #00f0ff; --clock: #ff2bd6; --score: #ffffff;
+  --ok: #19ffa3; --danger: #ff3b6b; --overlay: rgba(6,1,16,.92); --toast: rgba(10,2,24,.96);
+  --input: #09021a; --btn: #2a0a4a; --shadow: 0 0 30px rgba(0,240,255,.15);
+  color-scheme: dark;
+}
+[data-theme="or"] {
+  --bg: radial-gradient(ellipse at 50% -10%, #3a2d08 0%, #14110a 55%, #080806 100%);
+  --surface: rgba(212,175,55,.07); --surface2: rgba(212,175,55,.15); --border: rgba(212,175,55,.38);
+  --text: #fbf6e6; --muted: #b8a56a; --accent: #e6c35c; --clock: #f5c542; --score: #fff4cf;
+  --ok: #7ddc8a; --danger: #ff6b5e; --overlay: rgba(10,9,5,.92); --toast: rgba(18,15,8,.96);
+  --input: #0c0a05; --btn: #3a2d08; --shadow: 0 12px 34px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+[data-theme="feu"] {
+  --bg: radial-gradient(ellipse at 50% -10%, #a8200d 0%, #4a0a06 55%, #1a0302 100%);
+  --surface: rgba(255,255,255,.07); --surface2: rgba(255,255,255,.13); --border: rgba(255,170,120,.28);
+  --text: #fff3ec; --muted: #f0b9a0; --accent: #ffb347; --clock: #ffd166; --score: #ffffff;
+  --ok: #5be38a; --danger: #ff7a7a; --overlay: rgba(26,3,2,.92); --toast: rgba(40,6,4,.96);
+  --input: #240402; --btn: #7a1408; --shadow: 0 12px 34px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+[data-theme="glace"] {
+  --bg: radial-gradient(ellipse at 50% -10%, #ffffff 0%, #dcecff 55%, #bcd9fb 100%);
+  --surface: rgba(255,255,255,.72); --surface2: rgba(255,255,255,.95); --border: rgba(20,70,140,.18);
+  --text: #0b1b33; --muted: #50627f; --accent: #1c64f2; --clock: #d9480f; --score: #0b1b33;
+  --ok: #12a150; --danger: #d6293e; --overlay: rgba(235,244,255,.94); --toast: rgba(255,255,255,.97);
+  --input: #ffffff; --btn: #bcd3f5; --shadow: 0 10px 28px rgba(20,60,120,.18);
+  color-scheme: light;
+}
+[data-theme="jour"] {
+  --bg: linear-gradient(180deg, #fafafa 0%, #e8ebf0 100%);
+  --surface: rgba(255,255,255,.85); --surface2: #ffffff; --border: rgba(0,0,0,.12);
+  --text: #14161a; --muted: #6a7280; --accent: #2563eb; --clock: #c2410c; --score: #14161a;
+  --ok: #15803d; --danger: #dc2626; --overlay: rgba(245,246,248,.95); --toast: rgba(255,255,255,.98);
+  --input: #ffffff; --btn: #d9dde5; --shadow: 0 10px 28px rgba(0,0,0,.12);
+  color-scheme: light;
+}

@@ -59,7 +59,7 @@ function auth(req, res) {
   return false;
 }
 
-function readBody(req, limit = 256 * 1024) {
+function readBody(req, limit = 512 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
     req.on('data', (c) => {
@@ -113,6 +113,7 @@ const STATIC = {
   '/admin': ['admin.html', 'text/html; charset=utf-8'],
   '/live.js': ['live.js', 'application/javascript; charset=utf-8'],
   '/board.css': ['board.css', 'text/css; charset=utf-8'],
+  '/theme.css': ['theme.css', 'text/css; charset=utf-8'],
 };
 
 const server = http.createServer(async (req, res) => {

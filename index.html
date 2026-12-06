@@ -3,8 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050505">
+
 <title>Score en direct</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/board.css">
 </head>
 <body>
@@ -12,7 +16,7 @@
 <div class="conn" id="conn"><i></i><span>Connexion…</span></div>
 <script src="/live.js"></script>
 <script>
-  const board = Live.mountBoard(document.getElementById('board'), { logCount: 15 });
+  const board = Live.mountBoard(document.getElementById('board'), { logCount: 15, vibrate: true });
   board.render(null);
   const conn = document.getElementById('conn');
   Live.connect(

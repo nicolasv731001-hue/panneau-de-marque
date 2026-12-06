@@ -6,6 +6,13 @@
 | `/ecran` | Écran de projection | Grand tableau + QR code à scanner |
 | `/admin` | Animateur (code PIN) | Console de gestion du match |
 
+## Ce que peut faire l'animateur (console `/admin`)
+
+- **🎁 Animations** : un clic lance un effet vu en même temps par tous (35 effets : confettis, feux d'artifice, ballons, coeurs, pluie de ballons de sport, neige, flammes…) ou un message plein écran (« BRAVO ! », texte libre).
+- **🎨 Thèmes** : 9 ambiances (Nuit, Pelouse, Arena, Sunset, Néon, Noir & or, Feu, Glace, Jour), changeables en plein match.
+- **🔊 Sons** : ~90 sons au choix pour les 5 évènements (but, début, fin, temps mort, sanction), dont ~60 générés par le navigateur (aucun fichier à charger).
+- **Logos** des équipes, rapport **PDF**, bouton **⏻** pour éteindre.
+
 ## Mise en ligne
 
 1. **GitHub** : créez un dépôt et envoyez-y tout le contenu de ce dossier.
@@ -18,7 +25,7 @@
 3. Ouvrez `https://votre-app.onrender.com/admin`, entrez le PIN, lancez le match.
 4. Cliquez sur **📺** pour ouvrir `/ecran` et glissez la fenêtre sur le 2e écran (double-clic = plein écran).
 
-Tous les fichiers sont dans un seul dossier (pas de sous-dossier). Aucune dépendance npm : rien à installer.
+Tous les fichiers sont dans un seul dossier (pas de sous-dossier) : server.js, package.json, render.yaml, admin.html, index.html, ecran.html, live.js, board.css, theme.css. Aucune dépendance npm : rien à installer.
 
 ## « Toujours actif sauf quand l'animateur l'éteint »
 
