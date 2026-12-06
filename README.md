@@ -53,3 +53,18 @@ Tous les fichiers sont dans un seul dossier (pas de sous-dossier) : server.js, p
   animation automatique à chaque but, carte de résumé à enregistrer (téléphones), export CSV et feuille de match imprimable.
 - **Confort** : raccourcis clavier (touche ⌨️), copie de secours locale + écran de projection en **mode secours** si internet coupe,
   page **/aide** pour un 2e animateur (fautes, possession). Variable facultative `ASSIST_PIN` (sinon `ADMIN_PIN`).
+
+## Tournois (v3)
+
+Dans la configuration, onglet **🏅 Tournoi** : nom, format, équipes (jusqu'à 32), règles, planning.
+
+- **Formats** : championnat (aller simple ou aller-retour), **système suisse** (rondes au choix, appariements automatiques sans rematch, ronde suivante générée quand la précédente est terminée), **poules puis phase finale** (2 à 8 poules, qualifiés au choix, tableau en évitant les chocs de la même poule), **élimination directe** (petite finale en option), **double élimination** (repêchage + finale décisive si le vainqueur du repêchage gagne la grande finale). Les équipes en nombre impair ou non puissance de 2 sont gérées (exempts).
+- **Règles** : barème (3-1-0, 2-1-0, rugby 4-2-0, personnalisé), départage dans l'ordre choisi (différence de buts, buts marqués, confrontation directe, fair-play = cartons), « pas de nul » en poules/championnat. En phase finale l'égalité est interdite : au moment de « Fin du match », les tirs au but (ou la prolongation puis les tirs au but) sont lancés automatiquement.
+- **Planning & terrains** : nombre de terrains, noms, heure de début, durée, pause entre matchs, pauses longues (ex. `12:30 +45`). Chaque match reçoit une heure et un terrain, sans qu'une équipe joue deux fois en même temps.
+- **Console** : nouvel onglet **🏅 Tournoi** (écran géant, pronostics, prochains matchs, vainqueur) et fenêtre « Matchs, résultats & classement » pour lancer un match (▶), saisir ou **corriger un résultat** (✏️) — le classement et le tableau sont recalculés, et les matchs suivants dont les équipes changent sont remis à zéro.
+- **Écran géant** : classement / tableau / prochains matchs par terrain / derniers résultats / pronostics / podium, en rotation automatique ou au choix, sur la projection et (case à cocher) sur les téléphones. Annonce du vainqueur avec podium et confettis.
+- **Téléphones** : bouton **🏅 Tournoi** (classement, tableau, matchs, résultats, pronostics), **⭐ Mon équipe** (alerte quand le match approche / commence, à chaque but, au résultat) et carte du tournoi à enregistrer en image.
+- **Pronostics** : l'animateur ouvre les pronostics ; chaque spectateur choisit un pseudo et pronostique les matchs à venir (3 points par bon résultat). Répartition des choix et classement des pronostiqueurs affichés en direct.
+- **Exports** : CSV complet (classement, matchs, statistiques, podium), PDF via l'impression, carte PNG du tournoi.
+
+Nouveau fichier : `tour.js` (moteur de tournoi, utilisé par la console, les écrans et le serveur).

@@ -110,7 +110,7 @@ fillConfig = function (s) {
   _fillConfig(s);
   OPTS = Object.assign({}, OPT_DEFAULTS, s.opts || {});
   if (s.sponsors) { SPONS.logos = s.sponsors.logos || []; SPONS.texts = s.sponsors.texts || []; SPONS.intro = s.sponsors.intro || ''; }
-  if (s.tour) TOUR = s.tour;
+  if (s.tour) { TOUR = s.tour; try { fillTourRules(TOUR); } catch (e) { console.error(e); } }
   ['h', 'a'].forEach((side) => {
     const t = s.teams[side];
     ROSTER[side] = (t.roster && t.roster.length ? t.roster : t.players.map((p) => parseRoster(p)[0] || { n: '', name: p })).map((r) => Object.assign({ n: '', name: '', pos: '', c: false, g: false, r: false }, r));
@@ -151,6 +151,7 @@ function cpTab(t) {
 
 function xRender() {
   if (!S) return;
+  try { if (typeof renderConsoleTour === 'function') renderConsoleTour(); } catch (e) {}
   const st = Live.stats(S), o = S.opts || OPTS;
   ['h', 'a'].forEach((side) => {
     $('score-' + side).textContent = S.setMode ? st.cur[side] : S.score[side];
@@ -227,10 +228,10 @@ function warnCheck(c) {
 }
 
 /* ---------------- prolongation, tirs au but, fin de match ---------------- */
-function startOvertime() {
+function startOvertime(auto) {
   if (!S || !S.active) return;
   const min = (S.opts || OPTS).otMin || 5;
-  if (!confirm('Lancer une prolongation de ' + min + ' min ?')) return;
+  if (!auto && !confirm('Lancer une prolongation de ' + min + ' min ?')) return;
   if (!S.otFrom) S.otFrom = S.periodCount;
   S.periodCount = Math.max(S.periodCount, S.period) + 1; S.period = S.periodCount;
   if (S.periodDur > 0) S.periodDur = min;
@@ -241,10 +242,10 @@ function startOvertime() {
   playSound('end');
   commit('end', '⏱️ PROLONGATION\nPrêt à démarrer', '#ff8a2b', { big: 'PROLONGATION', sub: min + ' minutes' });
 }
-function startSO() {
+function startSO(auto) {
   if (!S || !S.active) return;
   if (S.so) { showToast('Les tirs au but sont déjà en cours'); return; }
-  if (!confirm('Lancer la séance de tirs au but ?')) return;
+  if (!auto && !confirm('Lancer la séance de tirs au but ?')) return;
   const c = Live.clockInfo(S);
   S.clock = { running: false, base: c.rem, elapsed: c.el, t0: 0 };
   S.so = { on: true, n: (S.opts || OPTS).soRounds || 5, h: [], a: [], seq: [], done: false };
@@ -284,17 +285,13 @@ function resultOf() {
 }
 function finishMatch() {
   if (!S || !S.active) return;
+  if (!S.finished && !tourBeforeFinish()) return;
   if (!S.finished && !confirm('Terminer le match et afficher le résumé à tout le monde ?')) return;
   const c = Live.clockInfo(S);
   S.clock = { running: false, base: c.rem, elapsed: c.el, t0: 0 };
   S.timeout = { active: false, side: null, endsAt: 0 };
   S.finished = true;
-  const r = resultOf();
-  if (S.tour && S.tour.cur) {
-    const m = (S.tour.matches || []).find((x) => x.id === S.tour.cur);
-    if (m) { m.sh = r.sh; m.sa = r.sa; if (r.sh === r.sa && r.tab) { /* nul + TAB : on garde le nul pour le classement */ } m.done = true; }
-    renderTour();
-  }
+  tourRecordFinish();
   playSound('end');
   commit('end', '🏁 FIN DU MATCH');
   showFinish();
@@ -313,7 +310,7 @@ function showFinish() {
 function reopenMatch() {
   if (!S) return;
   S.finished = false;
-  if (S.tour && S.tour.cur) { const m = S.tour.matches.find((x) => x.id === S.tour.cur); if (m) m.done = false; renderTour(); }
+  tourReopen();
   $('finish-popup').style.display = 'none';
   commit('ovclose');
 }
@@ -438,46 +435,261 @@ function syncSpons() {
 function pushSpons() { if (S && S.active) { S.sponsors = { logos: SPONS.logos, texts: SPONS.texts, intro: SPONS.intro }; commit(); } }
 
 /* ---------------- tournoi ---------------- */
+const TB_LABELS = { '': '— (aucun)', diff: 'Diff. de buts', gf: 'Buts marqués', h2h: 'Face-à-face', fair: 'Fair-play' };
+function tourInit() {
+  [1, 2, 3, 4].forEach((i) => {
+    const el = $('tour-tb' + i); if (!el || el.options.length) return;
+    el.innerHTML = Object.keys(TB_LABELS).map((k) => '<option value="' + k + '">' + (i + '. ') + TB_LABELS[k] + '</option>').join('');
+    el.value = ['diff', 'gf', '', ''][i - 1];
+  });
+  tourFormatUI();
+}
+function tourFormatUI() {
+  const f = $('tour-format').value;
+  document.querySelectorAll('.tr-fmt').forEach((e) => e.classList.toggle('on', e.dataset.f.split(' ').indexOf(f) >= 0));
+}
+function tourPreset() { const v = $('tour-preset').value; if (!v) return; const p = v.split(','); $('tour-pw').value = p[0]; $('tour-pd').value = p[1]; $('tour-pl').value = p[2]; applyTourRules(); }
+function readTourRules() {
+  const tb = [1, 2, 3, 4].map((i) => $('tour-tb' + i).value).filter((k, i, a) => k && a.indexOf(k) === i);
+  const br = $('tour-breaks').value.split(/[,;\n]/).map((x) => /(\d{1,2}):(\d{2})\s*\+?\s*(\d+)/.exec(x)).filter(Boolean).map((m) => ({ at: m[1].padStart(2, '0') + ':' + m[2], min: parseInt(m[3], 10) }));
+  return {
+    pts: [parseInt($('tour-pw').value, 10) || 0, parseInt($('tour-pd').value, 10) || 0, parseInt($('tour-pl').value, 10) || 0],
+    tiebreak: tb.length ? tb : ['diff', 'gf'], noDrawLeague: $('tour-nodraw').checked, drawMode: $('tour-drawmode').value,
+    fields: Math.max(1, Math.min(8, parseInt($('tour-fields').value, 10) || 1)),
+    fieldNames: $('tour-fnames').value.split(',').map((x) => x.trim().slice(0, 20)).filter(Boolean),
+    sched: { start: $('tour-start').value || '09:00', dur: Math.max(1, parseInt($('tour-dur').value, 10) || 20), gap: Math.max(0, parseInt($('tour-gap').value, 10) || 0), breaks: br },
+  };
+}
+function fillTourRules(t) {
+  tourInit();
+  $('tour-name').value = t.name || ''; $('tour-format').value = t.format; tourFormatUI();
+  $('tour-pw').value = t.pts[0]; $('tour-pd').value = t.pts[1]; $('tour-pl').value = t.pts[2];
+  const key = t.pts.join(','), pr = $('tour-preset'); pr.value = Array.from(pr.options).some((o) => o.value === key) ? key : '';
+  [1, 2, 3, 4].forEach((i) => { $('tour-tb' + i).value = (t.tiebreak || [])[i - 1] || ''; });
+  $('tour-nodraw').checked = !!t.noDrawLeague; $('tour-drawmode').value = t.drawMode || 'so';
+  $('tour-fields').value = t.fields || 1; $('tour-start').value = (t.sched || {}).start || '09:00'; $('tour-dur').value = (t.sched || {}).dur || 20; $('tour-gap').value = (t.sched || {}).gap || 0;
+  $('tour-fnames').value = (t.fieldNames || []).join(', ');
+  $('tour-breaks').value = ((t.sched || {}).breaks || []).map((b) => b.at + ' +' + b.min).join(', ');
+  if (t.third !== undefined) $('tour-third').checked = !!t.third;
+  $('tour-ar').value = t.ar ? '1' : '0'; if (t.rounds) $('tour-rounds').value = t.rounds;
+  if (t.groups) { $('tour-groups').value = String(Object.keys(t.groups).length); $('tour-adv').value = String(t.adv || 2); }
+}
 function genTour() {
-  const teams = Array.from(new Set($('tour-teams').value.split('\n').map((x) => x.trim().slice(0, 30)).filter(Boolean))).slice(0, 16);
-  if (teams.length < 2) { showToast('Il faut au moins 2 équipes'); return; }
-  const arr = teams.slice(); if (arr.length % 2) arr.push(null);
-  const n = arr.length, rounds = [];
-  for (let r = 0; r < n - 1; r++) {
-    for (let i = 0; i < n / 2; i++) { const a = arr[i], b = arr[n - 1 - i]; if (a && b) rounds.push(r % 2 ? [b, a] : [a, b]); }
-    arr.splice(1, 0, arr.pop());
-  }
-  let list = rounds.slice();
-  if ($('tour-ar').value === '1') list = list.concat(rounds.map(([a, b]) => [b, a]));
-  TOUR = { teams, matches: list.map(([h, a], i) => ({ id: 'm' + (i + 1), h, a, sh: 0, sa: 0, done: false })), cur: null,
-    pts: [parseInt($('tour-pw').value, 10) || 0, parseInt($('tour-pd').value, 10) || 0, parseInt($('tour-pl').value, 10) || 0] };
+  const teams = $('tour-teams').value.split('\n');
+  if (TOUR && TOUR.matches.some((m) => m.done && !m.bye) && !confirm('Un tournoi est déjà en cours avec des résultats. Le remplacer ?')) return;
+  try {
+    const t = Tour.create(Object.assign({ format: $('tour-format').value, teams, third: $('tour-third').checked, ar: $('tour-ar').value === '1',
+      rounds: $('tour-rounds').value, groupsN: $('tour-groups').value, adv: $('tour-adv').value }, readTourRules()));
+    t.name = $('tour-name').value.trim().slice(0, 40);
+    if (TOUR && TOUR.pred) t.pred = { on: !!TOUR.pred.on, show: !!TOUR.pred.show };
+    TOUR = t;
+  } catch (e) { showToast(e.message || 'Impossible de créer le tournoi'); return; }
   renderTour(); pushTour();
+  showToast('✔ Tournoi créé : ' + TOUR.matches.filter((m) => !m.bye && !m.skip).length + ' matchs' + (TOUR.format === 'swiss' ? ' (ronde 1 sur ' + TOUR.rounds + ')' : ''));
 }
 function clearTour() { if (!TOUR || confirm('Supprimer le tournoi ?')) { TOUR = null; renderTour(); pushTour(); } }
-function pushTour() { if (S) { S.tour = TOUR; if (S.active) commit(); } }
-function renderTour() {
-  const lst = $('tour-matches'), tb = $('tour-table'); if (!lst) return;
-  lst.innerHTML = ''; tb.innerHTML = '';
-  if (!TOUR) { lst.innerHTML = '<div class="cfg-hint">Aucun tournoi. Saisissez les équipes puis « Générer le calendrier ».</div>'; return; }
-  if (document.activeElement !== $('tour-teams') && !$('tour-teams').value) $('tour-teams').value = TOUR.teams.join('\n');
-  TOUR.matches.forEach((m) => {
-    const d = document.createElement('div'); d.className = 'tour-m' + (m.done ? ' done' : '') + (TOUR.cur === m.id ? ' cur' : '');
-    d.innerHTML = '<span>' + esc(m.h) + ' <b>' + (m.done ? m.sh + ' - ' + m.sa : 'vs') + '</b> ' + esc(m.a) + '</span>' + (m.done ? '<em>✔</em>' : '') + '<button onclick="startTourMatch(\'' + m.id + '\')">' + (m.done ? 'Rejouer' : '▶ Lancer') + '</button>';
-    lst.appendChild(d);
-  });
-  const rows = Live.standings(TOUR);
-  tb.innerHTML = '<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>+/-</th><th>Pts</th></tr>' +
-    rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.team) + '</td><td>' + r.j + '</td><td>' + r.v + '</td><td>' + r.n + '</td><td>' + r.d + '</td><td>' + (r.bp - r.bc) + '</td><td><b>' + r.pts + '</b></td></tr>').join('') + '</table>';
+function applyTourRules() {
+  if (!TOUR) return;
+  const r = readTourRules(), schedChanged = JSON.stringify([r.fields, r.sched, r.fieldNames]) !== JSON.stringify([TOUR.fields, TOUR.sched, TOUR.fieldNames]);
+  Object.assign(TOUR, { pts: r.pts, tiebreak: r.tiebreak, noDrawLeague: r.noDrawLeague, drawMode: r.drawMode, fields: r.fields, fieldNames: r.fieldNames, sched: r.sched });
+  TOUR.name = $('tour-name').value.trim().slice(0, 40);
+  TOUR.matches.forEach((m) => { if ((m.stage === 'L' || m.stage === 'G' || m.stage === 'S') && !m.done) m.nd = r.noDrawLeague; });
+  if (schedChanged) { TOUR.matches.forEach((m) => { if (!m.done && !m.live && TOUR.cur !== m.id) m.slot = null; }); Tour.schedule(TOUR); }
+  renderTour(); pushTour();
 }
-function nextTourMatchObj() { return S && S.tour && S.tour.matches ? S.tour.matches.find((m) => !m.done && m.id !== S.tour.cur) : null; }
+$('tour-name') && $('tour-name').addEventListener('change', () => { if (TOUR) applyTourRules(); });
+function pushTour() { if (S) { S.tour = TOUR; if (S.active) commit(); } }
+
+function tourFakeState() { return { tour: TOUR, score: S && S.score, teams: S && S.teams, setMode: S && S.setMode, log: S && S.log }; }
+function renderTour() {
+  tourInit();
+  const sum = $('tour-sum'); if (!sum) return;
+  if (!TOUR) {
+    sum.textContent = 'Aucun tournoi. Saisissez les équipes, choisissez un format puis « Générer le tournoi ».';
+    $('cp-tour-tab').style.display = 'none'; if ($('cp-tour').classList.contains('on')) cpTab('match');
+  } else {
+    const st = Tour.stats(TOUR);
+    sum.textContent = Tour.FORMATS[TOUR.format] + ' · ' + TOUR.teams.length + ' équipes · ' + st.played + '/' + st.total + ' matchs joués' + (TOUR.format === 'swiss' ? ' · ' + Math.max.apply(null, TOUR.matches.map((m) => m.rnd)) + '/' + TOUR.rounds + ' rondes' : '');
+    if (document.activeElement !== $('tour-teams') && !$('tour-teams').value) $('tour-teams').value = TOUR.teams.join('\n');
+    $('cp-tour-tab').style.display = '';
+  }
+  if ($('tmg-popup').style.display === 'flex') renderTourMgr();
+  renderConsoleTour();
+}
+
+/* gestion des matchs (fenêtre) */
+function openTourMgr() { if (!TOUR) { showToast("Créez d'abord un tournoi"); return; } $('tmg-popup').style.display = 'flex'; renderTourMgr(); }
+function closeTourMgr() { $('tmg-popup').style.display = 'none'; }
+function tourRow(m, compact) {
+  const live = TOUR.cur === m.id || m.live, tbd = !m.h || !m.a;
+  const d = document.createElement('div'); d.className = 'tmg-row' + (m.done ? ' done' : '') + (live ? ' cur' : '') + (tbd ? ' tbd' : '');
+  const time = Tour.timeOf(TOUR, m);
+  const score = m.done ? m.sh + ' – ' + m.sa + (m.tab && m.sh === m.sa ? ' (' + m.tab[0] + '-' + m.tab[1] + ')' : '') : (live ? '🔴' : 'vs');
+  d.innerHTML = '<span><b>' + esc(time || '·') + '</b>' + (compact ? '' : '<small>' + (TOUR.fields > 1 && m.field != null ? esc(Tour.fieldName(TOUR, m.field)) : '') + '</small>') + '</span>' +
+    '<span>' + esc(m.h || '…') + ' <b>' + score + '</b> ' + esc(m.a || '…') + (compact ? '' : '<small>' + esc(m.name || '') + '</small>') + '</span>' +
+    '<button title="Saisir / corriger le résultat" onclick="editTourMatch(\'' + m.id + '\')"' + (tbd ? ' disabled' : '') + '>✏️</button>' +
+    '<button class="go" onclick="startTourMatch(\'' + m.id + '\')"' + (tbd ? ' disabled' : '') + ' title="Lancer ce match sur le panneau">' + (m.done ? '↺' : '▶') + '</button>';
+  return d;
+}
+function renderTourMgr() {
+  if (!TOUR) { closeTourMgr(); return; }
+  $('tmg-title').textContent = '🏅 ' + (TOUR.name || 'Tournoi') + ' · ' + Tour.FORMATS[TOUR.format];
+  const list = $('tmg-list'); const top = list.scrollTop; list.innerHTML = '';
+  const ms = TOUR.matches.filter((m) => !m.bye && !m.skip).sort((a, b) => ((a.slot == null ? 1e9 : a.slot) - (b.slot == null ? 1e9 : b.slot)) || ((a.field || 0) - (b.field || 0)));
+  const hd = (t) => { const e = document.createElement('div'); e.className = 'tmg-hd'; e.textContent = t; list.appendChild(e); };
+  const todo = ms.filter((m) => !m.done), done = ms.filter((m) => m.done);
+  hd('À JOUER (' + todo.length + ')'); todo.forEach((m) => list.appendChild(tourRow(m)));
+  hd('TERMINÉS (' + done.length + ')'); done.forEach((m) => list.appendChild(tourRow(m)));
+  list.scrollTop = top;
+  const side = $('tmg-side'); side.textContent = '';
+  const view = TOUR.format === 'ko' || TOUR.format === 'double' ? 'bracket' : 'table';
+  side.appendChild(Live.tourPanel(view, tourFakeState(), { readonly: true })); Live.fitAll(side);
+  const st = Tour.stats(TOUR);
+  $('tmg-stats').innerHTML = '📊 ' + st.played + '/' + st.total + ' matchs · ' + st.goals + ' buts (' + st.avg + ' / match)' + (st.bestAttack ? '<br>⚔️ Meilleure attaque : ' + esc(st.bestAttack.team) + ' (' + st.bestAttack.n + ')' : '') + (st.bestDefense ? '<br>🛡️ Meilleure défense : ' + esc(st.bestDefense.team) + ' (' + st.bestDefense.n + ')' : '');
+}
+
+/* saisie / correction d'un résultat */
+let editId = null;
+function editTourMatch(id) {
+  const m = TOUR && TOUR.matches.find((x) => x.id === id); if (!m || !m.h || !m.a) return;
+  if (S && S.active && !S.finished && TOUR.cur === id) { showToast('Ce match est en cours sur le panneau : terminez-le avec « Fin du match »'); return; }
+  editId = id;
+  $('te-name').textContent = (m.name || '') + (TOUR.fields > 1 && m.field != null ? ' · ' + Tour.fieldName(TOUR, m.field) : '') + (Tour.timeOf(TOUR, m) ? ' · ' + Tour.timeOf(TOUR, m) : '');
+  $('te-h').textContent = m.h; $('te-a').textContent = m.a; $('te-sh').value = m.done || m.live ? m.sh : 0; $('te-sa').value = m.done || m.live ? m.sa : 0;
+  $('te-th').value = m.tab ? m.tab[0] : 0; $('te-ta').value = m.tab ? m.tab[1] : 0; $('te-done').checked = true;
+  teDraw(); $('tedit-popup').style.display = 'flex';
+}
+function teDraw() { $('te-tab').style.display = $('te-sh').value === $('te-sa').value ? '' : 'none'; }
+function closeTourEdit() { $('tedit-popup').style.display = 'none'; editId = null; }
+function saveTourEdit() {
+  const m = TOUR && TOUR.matches.find((x) => x.id === editId); if (!m) return;
+  const sh = parseInt($('te-sh').value, 10) || 0, sa = parseInt($('te-sa').value, 10) || 0, done = $('te-done').checked;
+  const r = Tour.record(TOUR, m.id, { sh, sa, tab: sh === sa ? [parseInt($('te-th').value, 10) || 0, parseInt($('te-ta').value, 10) || 0] : null, done, live: !done });
+  if (r.draw) { showToast('Égalité interdite dans ce match : saisissez les tirs au but (ou un score différent)'); return; }
+  closeTourEdit(); tourNotify(r); renderTour(); pushTour();
+}
+function resetTourMatch() {
+  const m = TOUR && TOUR.matches.find((x) => x.id === editId); if (!m) return;
+  m.sh = 0; m.sa = 0; m.tab = null; m.done = false; m.live = false;
+  const n = Tour.resolve(TOUR); closeTourEdit(); tourNotify({ reset: n }); renderTour(); pushTour();
+}
+function tourNotify(r) {
+  if (r && r.reset) showToast('⚠️ ' + r.reset + ' match(s) suivant(s) remis à zéro : les équipes ont changé');
+}
+
+/* lancer un match du tournoi sur le panneau principal */
+function nextTourMatchObj() {
+  if (!S || !S.tour || !S.tour.matches) return null;
+  return Tour.queue(S.tour).find((m) => m.h && m.a && m.id !== S.tour.cur) || null;
+}
 function nextTourMatch() { const m = nextTourMatchObj(); if (m) { $('finish-popup').style.display = 'none'; startTourMatch(m.id, true); } }
 function startTourMatch(id, noConfirm) {
-  const m = TOUR && TOUR.matches.find((x) => x.id === id); if (!m) return;
+  const m = TOUR && TOUR.matches.find((x) => x.id === id); if (!m || !m.h || !m.a) return;
   if (!noConfirm && S && S.active && !S.finished && !confirm('Un match est en cours. Le remplacer par ' + m.h + ' – ' + m.a + ' ?')) return;
+  if (m.done) { m.done = false; m.live = false; m.sh = 0; m.sa = 0; m.tab = null; Tour.resolve(TOUR); }
+  const prevScreen = TOUR.screen;
   S = null;
   $('cfg-name-h').value = m.h; $('cfg-name-a').value = m.a;
-  TOUR.cur = id; m.done = false;
-  launch();
+  TOUR.cur = id; TOUR.screen = prevScreen;
+  closeTourMgr(); launch();
+}
+
+/* fin de match : enregistrement dans le tournoi (égalité interdite en phase finale) */
+function tourCurMatch() { return S && S.tour && S.tour.cur ? S.tour.matches.find((x) => x.id === S.tour.cur) : null; }
+function tourBeforeFinish() { // renvoie true si le match peut se terminer
+  const m = tourCurMatch(); if (!m || !m.nd) return true;
+  const r = resultOf();
+  if (r.sh !== r.sa || (r.tab && r.tab[0] !== r.tab[1])) return true;
+  if (S.so && !S.so.done) { showToast('Égalité : terminez la séance de tirs au but (aucun nul possible)'); return false; }
+  if (S.tour.drawMode === 'ot' && !S.otFrom) { showToast('Égalité interdite : prolongation lancée automatiquement'); startOvertime(true); return false; }
+  showToast('Égalité interdite : tirs au but lancés automatiquement'); startSO(true); return false;
+}
+function tourRecordFinish() {
+  const m = tourCurMatch(); if (!m) return;
+  const r = resultOf(), st = r.st, swap = S.teams.h.name !== m.h;
+  const k = (x) => ({ j: x.j, r: x.r, b: x.b });
+  const cards = swap ? { h: k(st.cards.a), a: k(st.cards.h) } : { h: k(st.cards.h), a: k(st.cards.a) };
+  const res = Tour.record(S.tour, m.id, { sh: swap ? r.sa : r.sh, sa: swap ? r.sh : r.sa, tab: r.tab ? (swap ? [r.tab[1], r.tab[0]] : r.tab) : null, cards, done: true });
+  tourNotify(res);
+  if (res.draw) showToast('Résultat nul non enregistré : le tournoi exige un vainqueur');
+  renderTour();
+}
+function tourReopen() {
+  const m = tourCurMatch(); if (!m) return;
+  m.done = false; m.live = false; m.sh = 0; m.sa = 0; m.tab = null; tourNotify({ reset: Tour.resolve(S.tour) }); renderTour();
+}
+
+/* écran géant, pronostics, vainqueur */
+function tourScreen(mode) {
+  if (!TOUR) return;
+  if (!S || !S.active) { showToast("Lancez d'abord un match (ou le premier match du tournoi) pour diffuser"); return; }
+  if (mode === null) { TOUR.screen = null; commit(); return; }
+  TOUR.screen = { on: true, mode: mode === 'main' ? (TOUR.format === 'ko' || TOUR.format === 'double' ? 'bracket' : 'table') : mode, phones: $('tr-phones').checked, sec: 10, t0: Live.now() };
+  commit();
+}
+function tourPhones(on) { if (TOUR && TOUR.screen) { TOUR.screen.phones = on; commit(); } }
+function tourPred(on) {
+  if (!TOUR) return;
+  TOUR.pred = TOUR.pred || {}; TOUR.pred.on = on; if (on) TOUR.pred.show = true;
+  if (S && S.active) commit('msg', '🎯 Pronostics', '#4fd8ff', on ? { big: '🎯 PRONOSTICS OUVERTS', sub: 'Tentez votre chance sur votre téléphone !' } : undefined); else renderTour();
+}
+function announceChampion() {
+  if (!TOUR) return;
+  const pd = Tour.podium(TOUR);
+  if (!pd.complete) { showToast("Le tournoi n'est pas terminé : il reste des matchs à jouer"); return; }
+  if (!S || !S.active) { showToast("Lancez d'abord un match pour diffuser"); return; }
+  TOUR.screen = { on: true, mode: 'podium', phones: true, sec: 10, t0: Live.now() };
+  commit('msg', '🏆 Champion', '#ffd23f', { big: '🏆 ' + pd.places[0].team, sub: 'Champion du tournoi !' });
+  setTimeout(() => { const e = Live.fx.list.confettis_canon; if (e && S) sendFx({ key: 'confettis_canon', sound: e.sound }); }, 2500);
+}
+function renderConsoleTour() {
+  const box = $('tr-next'); if (!box) return;
+  if (!TOUR) { box.innerHTML = ''; return; }
+  const pd = Tour.podium(TOUR), st = Tour.stats(TOUR);
+  $('tr-info').textContent = '🏅 ' + (TOUR.name || 'TOURNOI').toUpperCase() + ' · ' + st.played + '/' + st.total + ' MATCHS' + (pd.complete ? ' · TERMINÉ' : '');
+  $('tr-phones').checked = !!(TOUR.screen && TOUR.screen.phones); $('tr-pred').checked = !!(TOUR.pred && TOUR.pred.on);
+  box.innerHTML = '';
+  Tour.queue(TOUR).slice(0, 4).forEach((m) => box.appendChild(tourRow(m, true)));
+  if (!box.children.length) box.innerHTML = '<div class="cfg-hint">Plus aucun match à jouer.</div>';
+  const cb = $('champ-btn'); if (cb) cb.style.display = pd.complete ? '' : 'none';
+}
+
+/* exports */
+function exportTourCSV() {
+  if (!TOUR) return;
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', row = (a) => a.map(q).join(';');
+  const out = [row([TOUR.name || 'Tournoi', Tour.FORMATS[TOUR.format]]), '', row(['CLASSEMENT'])];
+  const std = Tour.standings(TOUR);
+  if (std.length) { out.push(row(['#', 'Équipe', 'J', 'V', 'N', 'D', 'BP', 'BC', 'Diff', 'Pts', 'Fair-play'])); std.forEach((r, i) => out.push(row([i + 1, r.team, r.j, r.v, r.n, r.d, r.bp, r.bc, r.bp - r.bc, r.pts, r.fp]))); }
+  if (TOUR.groups) Object.keys(TOUR.groups).forEach((g) => { out.push('', row(['POULE ' + g])); Tour.standings(TOUR, { grp: g }).forEach((r, i) => out.push(row([i + 1, r.team, r.j, r.v, r.n, r.d, r.bp, r.bc, r.bp - r.bc, r.pts, r.fp]))); });
+  out.push('', row(['MATCHS']), row(['Heure', 'Terrain', 'Phase', 'Équipe 1', 'Score 1', 'Score 2', 'Équipe 2', 'Tirs au but', 'Statut']));
+  TOUR.matches.filter((m) => !m.bye && !m.skip).sort((a, b) => ((a.slot == null ? 1e9 : a.slot) - (b.slot == null ? 1e9 : b.slot)) || ((a.field || 0) - (b.field || 0))).forEach((m) =>
+    out.push(row([Tour.timeOf(TOUR, m), m.field != null ? Tour.fieldName(TOUR, m.field) : '', m.name, m.h || '', m.done ? m.sh : '', m.done ? m.sa : '', m.a || '', m.tab ? m.tab[0] + '-' + m.tab[1] : '', m.done ? 'terminé' : 'à jouer'])));
+  const s = Tour.stats(TOUR), pd = Tour.podium(TOUR);
+  out.push('', row(['STATISTIQUES']), row(['Matchs joués', s.played + '/' + s.total]), row(['Buts', s.goals]), row(['Moyenne par match', s.avg]));
+  if (s.bestAttack) out.push(row(['Meilleure attaque', s.bestAttack.team, s.bestAttack.n])); if (s.bestDefense) out.push(row(['Meilleure défense', s.bestDefense.team, s.bestDefense.n]));
+  if (pd.complete) { out.push('', row(['PODIUM'])); pd.places.forEach((p) => out.push(row([p.rank, p.team]))); }
+  const bl = new Blob(['﻿' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'tournoi.csv'; a.click();
+}
+function printTour() {
+  if (!TOUR) return;
+  const w = window.open('', '_blank'); if (!w) { showToast('Autorisez les fenêtres pop-up'); return; }
+  const std = Tour.standings(TOUR), pd = Tour.podium(TOUR), s = Tour.stats(TOUR);
+  const tbl = (rows) => '<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th><th>Diff</th><th>Pts</th></tr>' + rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.team) + '</td><td>' + r.j + '</td><td>' + r.v + '</td><td>' + r.n + '</td><td>' + r.d + '</td><td>' + r.bp + '</td><td>' + r.bc + '</td><td>' + (r.bp - r.bc) + '</td><td><b>' + r.pts + '</b></td></tr>').join('') + '</table>';
+  const ms = TOUR.matches.filter((m) => !m.bye && !m.skip).sort((a, b) => ((a.slot == null ? 1e9 : a.slot) - (b.slot == null ? 1e9 : b.slot)) || ((a.field || 0) - (b.field || 0)));
+  w.document.write('<!doctype html><meta charset="utf-8"><title>Tournoi</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{margin:0}h2{margin:18px 0 6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 7px;text-align:left;font-size:13px}.pod{font-size:18px}@media print{button{display:none}}</style>' +
+    '<button onclick="print()">🖨 Imprimer / PDF</button><h1>' + esc(TOUR.name || 'Tournoi') + '</h1><div>' + esc(Tour.FORMATS[TOUR.format]) + ' · ' + TOUR.teams.length + ' équipes · ' + new Date().toLocaleString('fr-FR') + '</div>' +
+    (pd.complete ? '<h2>Podium</h2><div class="pod">' + pd.places.map((p) => (p.rank === 1 ? '🥇 ' : p.rank === 2 ? '🥈 ' : '🥉 ') + esc(p.team)).join('<br>') + '</div>' : '') +
+    (std.length ? '<h2>Classement</h2>' + tbl(std) : '') +
+    (TOUR.groups ? Object.keys(TOUR.groups).map((g) => '<h2>Poule ' + g + '</h2>' + tbl(Tour.standings(TOUR, { grp: g }))).join('') : '') +
+    '<h2>Matchs</h2><table><tr><th>Heure</th><th>Terrain</th><th>Phase</th><th>Match</th><th>Score</th></tr>' + ms.map((m) => '<tr><td>' + esc(Tour.timeOf(TOUR, m)) + '</td><td>' + (m.field != null ? esc(Tour.fieldName(TOUR, m.field)) : '') + '</td><td>' + esc(m.name) + '</td><td>' + esc((m.h || '…') + ' – ' + (m.a || '…')) + '</td><td>' + (m.done ? m.sh + ' - ' + m.sa + (m.tab ? ' (tab ' + m.tab[0] + '-' + m.tab[1] + ')' : '') : '') + '</td></tr>').join('') + '</table>' +
+    '<h2>Statistiques</h2><div>' + s.played + '/' + s.total + ' matchs · ' + s.goals + ' buts · ' + s.avg + ' par match' + (s.bestAttack ? '<br>Meilleure attaque : ' + esc(s.bestAttack.team) + ' (' + s.bestAttack.n + ')' : '') + (s.bestDefense ? '<br>Meilleure défense : ' + esc(s.bestDefense.team) + ' (' + s.bestDefense.n + ')' : '') + '</div>');
+  w.document.close();
+}
+function saveTourCard() {
+  if (!TOUR) return;
+  const cv = Live.tourCanvas(tourFakeState()); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'tournoi.png'; a.click();
 }
 
 /* ---------------- configurations sauvegardées ---------------- */
@@ -490,7 +702,7 @@ function snapshot() {
   return { sport: g('sport-preset'), n: [g('cfg-name-h'), g('cfg-name-a')], c: [g('cfg-color-h'), g('cfg-color-a')], l: [g('list-h'), g('list-a')], r: [ROSTER.h, ROSTER.a], st: [STAFF.h, STAFF.a], logos: { h: logos.h, a: logos.a },
     dur: getDur(), per: g('period-count'), tm: g('cfg-tm-count'), ex: g('ex-dur'),
     cards: { y: $('chk-yellow').checked, r: $('chk-red').checked, b: $('chk-blue').checked, w: $('chk-white').checked, p: $('chk-prison').checked },
-    snd: ['goal', 'start', 'end', 'tm', 'card'].map((k) => g('sel-snd-' + k)), theme, opts: OPTS, spons: SPONS };
+    snd: ['goal', 'start', 'end', 'tm', 'card'].map((k) => g('sel-snd-' + k)), theme, opts: OPTS, spons: SPONS, tour: TOUR };
 }
 function saveCfg() {
   const name = $('cfg-save-name').value.trim(); if (!name) { showToast('Donnez un nom à la configuration'); return; }
@@ -501,6 +713,7 @@ function saveCfg() {
 }
 function loadCfg(name) {
   const c = readCfgs()[name]; if (!c) return;
+  if (c.tour) { TOUR = c.tour; TOUR.cur = null; try { fillTourRules(TOUR); } catch (e) {} renderTour(); }
   $('sport-preset').value = c.sport; showRules();
   $('cfg-name-h').value = c.n[0]; $('cfg-name-a').value = c.n[1]; $('cfg-color-h').value = c.c[0]; $('cfg-color-a').value = c.c[1];
   $('list-h').value = c.l[0]; $('list-a').value = c.l[1];

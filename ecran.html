@@ -26,6 +26,7 @@
   <button id="snd">🔇 Son désactivé</button>
   <button id="fs">⛶ Plein écran</button>
 </div>
+<script src="/tour.js"></script>
 <script src="/live.js"></script>
 <script>
   let soundOn = false, online = false;
@@ -36,7 +37,7 @@
   function useLocal() {
     try { const o = JSON.parse(localStorage.getItem('arena_state')); if (o && o.S) { board.render(o.S); off.style.display = 'block'; } } catch (e) {}
   }
-  Live.connect((state, m) => { online = true; off.style.display = 'none'; board.render(state, m && m.votes); }, (ok) => {
+  Live.connect((state, m) => { online = true; off.style.display = 'none'; board.render(state, m && m.votes, m && m.preds); }, (ok) => {
     if (ok) { online = true; off.style.display = 'none'; } else { online = false; setTimeout(() => { if (!online) useLocal(); }, 4000); }
   }, 'ecran', (n) => board.setViewers(n));
   addEventListener('storage', (e) => { if (e.key === 'arena_state' && !online) useLocal(); });

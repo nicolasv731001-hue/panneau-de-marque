@@ -434,21 +434,7 @@
   }
   const shortWord = (w) => ({ 'MI-TEMPS': 'MT', 'QUART-TEMPS': 'QT', SET: 'S', MANCHE: 'M', 'PÉRIODE': 'P', ROUND: 'R', PARTIE: 'P', COMBAT: 'C', LEG: 'L', MATCH: 'M' }[w] || String(w).slice(0, 1));
 
-  function standings(tour) {
-    if (!tour || !tour.teams) return [];
-    const pts = tour.pts || [3, 1, 0];
-    const t = {};
-    tour.teams.forEach((n) => { t[n] = { team: n, j: 0, v: 0, n: 0, d: 0, bp: 0, bc: 0, pts: 0 }; });
-    (tour.matches || []).forEach((m) => {
-      if (!m.done || !t[m.h] || !t[m.a]) return;
-      const H = t[m.h], A = t[m.a];
-      H.j++; A.j++; H.bp += m.sh; H.bc += m.sa; A.bp += m.sa; A.bc += m.sh;
-      if (m.sh > m.sa) { H.v++; A.d++; H.pts += pts[0]; A.pts += pts[2]; }
-      else if (m.sh < m.sa) { A.v++; H.d++; A.pts += pts[0]; H.pts += pts[2]; }
-      else { H.n++; A.n++; H.pts += pts[1]; A.pts += pts[1]; }
-    });
-    return Object.keys(t).map((k) => t[k]).sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp);
-  }
+  const standings = (tour) => (global.Tour ? global.Tour.standings(tour) : []);
 
   /* résumé de fin de match : image à partager */
   function summaryCanvas(S, votes) {
@@ -494,6 +480,264 @@
     return cv;
   }
 
+  /* ===================== TOURNOI : panneaux partagés (écran de projection + téléphones) ===================== */
+  const nameOf = (state) => (state.tour && state.tour.name) || 'Tournoi';
+  function liveScore(state, m) { // score affiché d'un match : le panneau principal si c'est le match en cours
+    const t = state.tour;
+    if (t && t.cur === m.id && state.score && state.teams) {
+      const st = state.setMode ? stats(state).sets : state.score, hIsH = state.teams.h.name === m.h;
+      return hIsH ? [st.h, st.a] : [st.a, st.h];
+    }
+    return [m.sh, m.sa];
+  }
+  const isLiveM = (state, m) => !m.done && (m.live || (state.tour && state.tour.cur === m.id));
+  const scoreTxt = (m, sc) => sc[0] + ' – ' + sc[1] + (m.done && m.tab && sc[0] === sc[1] ? ' (' + m.tab[0] + '-' + m.tab[1] + ')' : '');
+  function favCls(ctx, name) { return ctx && ctx.follow && ctx.follow === name ? ' fav' : ''; }
+
+  function tpTable(state, ctx) {
+    const t = state.tour, w = mk('div', 'tp');
+    if (t.format === 'ko' || t.format === 'double') return tpBracket(state, ctx);
+    w.appendChild(mk('div', 'ov-title', t.format === 'groups' ? '🏆 LES POULES' : t.format === 'swiss' ? '🏆 CLASSEMENT · SUISSE' : '🏆 CLASSEMENT'));
+    const hot = new Set(); t.matches.forEach((m) => { if (isLiveM(state, m)) { hot.add(m.h); hot.add(m.a); } });
+    const fair = (t.tiebreak || []).indexOf('fair') >= 0;
+    const table = (rows, adv, small) => {
+      const tb = mk('table', 'ov-tb' + (small ? ' sm' : ''));
+      const head = mk('tr');
+      (small ? ['#', 'Équipe', 'J', '+/-', 'Pts'] : ['#', 'Équipe', 'J', 'V', 'N', 'D', '+/-', 'Pts'].concat(fair ? ['FP'] : [])).forEach((h) => head.appendChild(mk('th', '', h)));
+      tb.appendChild(head);
+      rows.forEach((r, i) => {
+        const tr = mk('tr', (hot.has(r.team) ? 'live ' : '') + (adv && i < adv ? 'q ' : '') + favCls(ctx, r.team).trim());
+        const d = (r.bp - r.bc > 0 ? '+' : '') + (r.bp - r.bc);
+        (small ? [i + 1, r.team, r.j, d, r.pts] : [i + 1, r.team, r.j, r.v, r.n, r.d, d, r.pts].concat(fair ? [r.fp] : [])).forEach((v, k, a) => tr.appendChild(mk('td', k === 1 ? 'tn' : k === (small ? 4 : 7) ? 'tp' : '', v)));
+        tb.appendChild(tr);
+      });
+      return tb;
+    };
+    if (t.format === 'groups') {
+      const g = mk('div', 'tp-groups');
+      Object.keys(t.groups).forEach((k) => { const b = mk('div', 'tp-g'); b.appendChild(mk('div', 'tp-gt', 'POULE ' + k)); b.appendChild(table(Tour.standings(t, { grp: k }), t.adv, true)); g.appendChild(b); });
+      w.appendChild(g);
+      w.appendChild(mk('div', 'ov-line', '✅ Les ' + t.adv + ' premiers de chaque poule se qualifient'));
+    } else { const fit = mk('div', 'br-fit'), inn = mk('div', 'br-in'); fit.dataset.max = '1'; inn.appendChild(table(Tour.standings(t), 0, false)); fit.appendChild(inn); w.appendChild(fit); }
+    return w;
+  }
+
+  function bMatch(state, m, ctx) {
+    const t = state.tour, sc = liveScore(state, m), liveM = isLiveM(state, m);
+    const box = mk('div', 'bm' + (liveM ? ' cur' : '') + (m.done ? ' done' : '') + (m.bye ? ' bye' : ''));
+    const w = Tour.winnerSide(m);
+    [['h', m.h], ['a', m.a]].forEach(([s, n], i) => {
+      const r = mk('div', 'bm-r' + (w === s ? ' w' : '') + (n ? '' : ' tbd') + favCls(ctx, n));
+      r.appendChild(mk('span', 'bm-t', n || (m.bye ? 'exempt' : '…')));
+      const val = m.bye ? '' : (m.done || liveM ? String(sc[i]) + (m.done && m.tab && sc[0] === sc[1] ? ' (' + m.tab[i] + ')' : '') : '');
+      r.appendChild(mk('b', 'bm-s', val));
+      box.appendChild(r);
+    });
+    if (!m.done && m.slot != null && !liveM) box.appendChild(mk('div', 'bm-time', Tour.timeOf(t, m) + (t.fields > 1 && m.field != null ? ' · ' + Tour.fieldName(t, m.field) : '')));
+    return box;
+  }
+  function tpBracket(state, ctx) {
+    const t = state.tour, br = Tour.bracket(t), w = mk('div', 'tp');
+    w.appendChild(mk('div', 'ov-title', '🏆 ' + (t.format === 'double' ? 'DOUBLE ÉLIMINATION' : t.format === 'groups' ? 'PHASE FINALE' : 'TABLEAU')));
+    const fit = mk('div', 'br-fit'), inn = mk('div', 'br-in');
+    br.rows.forEach((row, ri) => {
+      const blk = mk('div', 'br-blk');
+      if (br.kind === 'double') blk.appendChild(mk('div', 'br-lbl', row.label.toUpperCase()));
+      const cols = mk('div', 'br-cols');
+      row.cols.forEach((c) => {
+        const col = mk('div', 'br-col'); col.appendChild(mk('div', 'br-ct', c.title));
+        const ms = mk('div', 'br-ms'); c.matches.forEach((m) => ms.appendChild(bMatch(state, m, ctx))); col.appendChild(ms); cols.appendChild(col);
+      });
+      if (ri === 0 && br.finals.length) { // finale(s) : petite finale (élimination) ou grande finale (double)
+        const col = mk('div', 'br-col'); col.appendChild(mk('div', 'br-ct', br.kind === 'double' ? 'Finale' : '3e place'));
+        const ms = mk('div', 'br-ms'); br.finals.forEach((m) => { const b = bMatch(state, m, ctx); if (br.kind === 'double') b.classList.add('gf'); ms.appendChild(b); }); col.appendChild(ms); cols.appendChild(col);
+      }
+      blk.appendChild(cols); inn.appendChild(blk);
+    });
+    fit.appendChild(inn); w.appendChild(fit);
+    return w;
+  }
+
+  function nextLine(state, m, ctx) {
+    const t = state.tour, r = mk('div', 'tp-row' + (isLiveM(state, m) ? ' live' : '') + favCls(ctx, m.h) + favCls(ctx, m.a));
+    r.appendChild(mk('span', 'tp-time', isLiveM(state, m) ? '🔴' : (Tour.timeOf(t, m) || '·')));
+    r.appendChild(mk('span', 'tp-vs', (m.h || '…') + '  vs  ' + (m.a || '…')));
+    r.appendChild(mk('span', 'tp-f', t.fields > 1 && m.field != null ? Tour.fieldName(t, m.field) : (m.name || '')));
+    return r;
+  }
+  function tpNext(state, ctx) {
+    const t = state.tour, w = mk('div', 'tp');
+    w.appendChild(mk('div', 'ov-title', '📅 PROCHAINS MATCHS'));
+    if (t.fields > 1) {
+      const g = mk('div', 'tp-fields');
+      Tour.fieldsView(t).forEach((fv) => {
+        const c = mk('div', 'tp-fcard'); c.appendChild(mk('div', 'tp-fn', fv.name));
+        if (fv.live) { const sc = liveScore(state, fv.live); c.appendChild(mk('div', 'tp-fl', '🔴 ' + fv.live.h + '  ' + sc[0] + ' – ' + sc[1] + '  ' + fv.live.a)); }
+        if (fv.next) c.appendChild(mk('div', 'tp-fx', (fv.live ? 'Ensuite · ' : 'À ') + Tour.timeOf(t, fv.next) + '  ' + (fv.next.h || '…') + ' vs ' + (fv.next.a || '…')));
+        if (!fv.live && !fv.next) c.appendChild(mk('div', 'tp-fx', 'Terminé'));
+        g.appendChild(c);
+      });
+      w.appendChild(g);
+    }
+    const q = Tour.queue(t).slice(0, t.fields > 1 ? 6 : 8);
+    const l = mk('div', 'tp-list');
+    q.forEach((m) => l.appendChild(nextLine(state, m, ctx)));
+    if (!q.length) l.appendChild(mk('div', 'ov-line', 'Plus aucun match à jouer'));
+    w.appendChild(l);
+    return w;
+  }
+  function tpRecent(state, ctx) {
+    const t = state.tour, w = mk('div', 'tp');
+    w.appendChild(mk('div', 'ov-title', '✅ DERNIERS RÉSULTATS'));
+    const l = mk('div', 'tp-list');
+    Tour.recent(t, 8).forEach((m) => {
+      const wn = Tour.winnerSide(m), r = mk('div', 'tp-row' + favCls(ctx, m.h) + favCls(ctx, m.a));
+      r.appendChild(mk('span', 'tp-t' + (wn === 'h' ? ' w' : ''), m.h));
+      r.appendChild(mk('b', 'tp-sc', scoreTxt(m, [m.sh, m.sa])));
+      r.appendChild(mk('span', 'tp-t r' + (wn === 'a' ? ' w' : ''), m.a));
+      l.appendChild(r);
+    });
+    if (!l.children.length) l.appendChild(mk('div', 'ov-line', 'Aucun match terminé pour le moment'));
+    w.appendChild(l);
+    return w;
+  }
+  function tpPodium(state) {
+    const t = state.tour, w = mk('div', 'tp podium'), pd = Tour.podium(t);
+    w.appendChild(mk('div', 'ov-title', '🏆 ' + (pd.complete ? 'LE PODIUM' : 'PODIUM PROVISOIRE')));
+    let pl = pd.places;
+    if (!pl.length && t.format !== 'ko' && t.format !== 'double') pl = Tour.standings(t).slice(0, 3).map((r, i) => ({ rank: i + 1, team: r.team }));
+    if (!pl.length) { w.appendChild(mk('div', 'ov-line', 'Le tournoi est en cours')); return w; }
+    if (pd.complete) w.appendChild(mk('div', 'pod-champ', '🏆 ' + pl[0].team));
+    const bars = mk('div', 'pod-bars');
+    [2, 1, 3].forEach((rk) => {
+      const who = pl.filter((p) => p.rank === rk); if (!who.length) return;
+      const b = mk('div', 'pod-b r' + rk);
+      b.appendChild(mk('div', 'pod-n', who.map((x) => x.team).join(' / ')));
+      b.appendChild(mk('div', 'pod-s', rk === 1 ? '🥇' : rk === 2 ? '🥈' : '🥉'));
+      bars.appendChild(b);
+    });
+    w.appendChild(bars);
+    return w;
+  }
+  function tpTeam(state, ctx) {
+    const t = state.tour, w = mk('div', 'tp'), team = ctx && ctx.follow;
+    w.appendChild(mk('div', 'ov-title', '⭐ ' + (team || 'MON ÉQUIPE')));
+    if (!team) { w.appendChild(mk('div', 'ov-line', 'Choisissez l’équipe à suivre :')); const g = mk('div', 'tp-pick'); t.teams.forEach((n) => { const b = mk('button', 'tp-pb', n); b.onclick = () => ctx.setFollow(n); g.appendChild(b); }); w.appendChild(g); return w; }
+    const st = Tour.standings(t), pos = st.findIndex((r) => r.team === team);
+    if (pos >= 0) { const r = st[pos]; w.appendChild(mk('div', 'ov-line', pos + 1 + 'e · ' + r.pts + ' pts · ' + r.j + ' match' + (r.j > 1 ? 's' : '') + ' · ' + (r.bp - r.bc >= 0 ? '+' : '') + (r.bp - r.bc))); }
+    const l = mk('div', 'tp-list');
+    Tour.teamMatches(t, team).forEach((m) => {
+      const r = mk('div', 'tp-row' + (isLiveM(state, m) ? ' live' : ''));
+      const opp = m.h === team ? m.a : m.h, sc = liveScore(state, m), mine = m.h === team ? 0 : 1;
+      r.appendChild(mk('span', 'tp-time', m.done ? (sc[mine] > sc[1 - mine] ? '✅' : sc[mine] < sc[1 - mine] ? '❌' : (Tour.winnerSide(m) ? (Tour.winnerSide(m) === (mine ? 'a' : 'h') ? '✅' : '❌') : '➖')) : isLiveM(state, m) ? '🔴' : (Tour.timeOf(t, m) || '·')));
+      r.appendChild(mk('span', 'tp-vs', 'vs ' + (opp || '…') + (m.name ? '  ·  ' + m.name : '')));
+      r.appendChild(mk('b', 'tp-f', m.done || isLiveM(state, m) ? scoreTxt(m, sc) : (t.fields > 1 && m.field != null ? Tour.fieldName(t, m.field) : '')));
+      l.appendChild(r);
+    });
+    w.appendChild(l);
+    const ch = mk('button', 'ov-btn', 'Changer d’équipe'); ch.onclick = () => ctx.setFollow(null); w.appendChild(ch);
+    return w;
+  }
+  function tpPronos(state, ctx) {
+    const t = state.tour, w = mk('div', 'tp'), P = ctx.preds || { board: [], counts: {}, players: 0 }, on = t.pred && t.pred.on;
+    w.appendChild(mk('div', 'ov-title', '🎯 PRONOSTICS'));
+    const playable = !ctx.readonly && on;
+    if (playable) {
+      const nm = mk('input', 'tp-name'); nm.placeholder = 'Votre pseudo'; nm.maxLength = 16; nm.value = ctx.pname || ''; nm.onchange = () => ctx.setName(nm.value);
+      w.appendChild(nm);
+    }
+    const list = mk('div', 'tp-list');
+    Tour.queue(t).filter((m) => m.h && m.a && !isLiveM(state, m)).slice(0, ctx.readonly ? 4 : 8).forEach((m) => {
+      const c = P.counts[m.id] || [0, 0, 0], tot = c[0] + c[1] + c[2], pct = (i) => (tot ? Math.round(c[i] * 100 / tot) : 0), mine = (ctx.picks || {})[m.id];
+      const row = mk('div', 'pr-m'); row.appendChild(mk('div', 'pr-mt', (Tour.timeOf(t, m) ? Tour.timeOf(t, m) + ' · ' : '') + (t.fields > 1 && m.field != null ? Tour.fieldName(t, m.field) : (m.name || ''))));
+      const opts = mk('div', 'pr-opts');
+      [['h', m.h, 0], ['d', 'Nul', 1], ['a', m.a, 2]].forEach(([k, label, i]) => {
+        if (k === 'd' && m.nd) return;
+        const b = mk(playable ? 'button' : 'div', 'pr-o' + (mine === k ? ' mine' : ''));
+        b.appendChild(mk('span', 'pr-ol', label)); b.appendChild(mk('b', 'pr-op', tot ? pct(i) + '%' : '–'));
+        if (playable) b.onclick = () => ctx.pick(m.id, k);
+        opts.appendChild(b);
+      });
+      row.appendChild(opts); list.appendChild(row);
+    });
+    if (!list.children.length) list.appendChild(mk('div', 'ov-line', 'Aucun match à pronostiquer pour le moment'));
+    w.appendChild(list);
+    if (P.board.length) {
+      w.appendChild(mk('div', 'ov-sub', '🏅 CLASSEMENT DES PRONOSTIQUEURS · ' + (P.players || P.board.length) + ' joueur' + ((P.players || 2) > 1 ? 's' : '')));
+      const bl = mk('div', 'tp-list');
+      P.board.slice(0, ctx.readonly ? 5 : 10).forEach((b, i) => { const r = mk('div', 'tp-row' + (ctx.pname && b.n === ctx.pname ? ' live' : '')); r.appendChild(mk('span', 'tp-time', i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1)); r.appendChild(mk('span', 'tp-vs', b.n)); r.appendChild(mk('b', 'tp-f', b.p + ' pts · ' + b.c + '/' + b.t)); bl.appendChild(r); });
+      w.appendChild(bl);
+    }
+    return w;
+  }
+  const tpBuild = (view, state, ctx) => view === 'table' ? tpTable(state, ctx) : view === 'bracket' ? tpBracket(state, ctx) : view === 'next' ? tpNext(state, ctx)
+    : view === 'recent' ? tpRecent(state, ctx) : view === 'podium' ? tpPodium(state, ctx) : view === 'team' ? tpTeam(state, ctx) : view === 'pronos' ? tpPronos(state, ctx) : tpTable(state, ctx);
+  function fitAll(root) {
+    root.querySelectorAll('.br-fit').forEach((f) => {
+      const inn = f.firstElementChild; if (!inn) return;
+      inn.style.transform = ''; const sw = inn.scrollWidth, sh = inn.scrollHeight, cw = f.clientWidth, ch = f.clientHeight;
+      if (!sw || !sh || !cw || !ch) return;
+      const k = Math.min(cw / sw, ch / sh, f.dataset.max ? 1 : 1.6);
+      inn.style.transformOrigin = 'top center'; inn.style.transform = 'scale(' + k + ')';
+      f.style.height = Math.min(ch, Math.ceil(sh * k)) + 'px';
+    });
+  }
+  // vues tournantes de l'écran géant
+  function screenViews(t) {
+    const v = [];
+    if (t.format === 'ko' || t.format === 'double') v.push('bracket'); else v.push('table');
+    if (t.format === 'groups') v.push('bracket');
+    v.push('next', 'recent'); if (t.pred && (t.pred.on || t.pred.show)) v.push('pronos');
+    return v;
+  }
+  function screenView(state) {
+    const ts = state.tour && state.tour.screen; if (!ts) return null;
+    if (ts.mode && ts.mode !== 'auto') return ts.mode;
+    const vs = screenViews(state.tour), sec = Math.max(4, ts.sec || 10);
+    return vs[Math.floor(Math.max(0, now() - (ts.t0 || 0)) / (sec * 1000)) % vs.length];
+  }
+
+  /* carte du tournoi à partager (image) */
+  function tourCanvas(state) {
+    const t = state.tour, W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'), pd = Tour.podium(t), st = Tour.stats(t);
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b1020'); g.addColorStop(1, '#1a1030'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const r = c.createRadialGradient(W / 2, 0, 0, W / 2, 0, 800); r.addColorStop(0, '#ffd23f55'); r.addColorStop(1, '#0000'); c.fillStyle = r; c.fillRect(0, 0, W, H);
+    const fit = (s, mx) => { s = String(s); while (c.measureText(s).width > mx && s.length > 3) s = s.slice(0, -2); return s; };
+    c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '800 70px Barlow Condensed, Arial Narrow, sans-serif'; c.fillText(fit(nameOf(state).toUpperCase(), 960), W / 2, 110);
+    c.font = '600 32px Inter, Arial, sans-serif'; c.fillStyle = '#ffffffaa'; c.fillText(Tour.FORMATS[t.format] + ' · ' + t.teams.length + ' équipes', W / 2, 160);
+    let y = 230;
+    if (pd.complete) {
+      c.fillStyle = '#ffd23f'; c.font = '800 54px Barlow Condensed, Arial Narrow, sans-serif'; c.fillText('🏆 CHAMPION', W / 2, y); y += 90;
+      c.fillStyle = '#fff'; c.font = '800 110px Barlow Condensed, Arial Narrow, sans-serif'; c.fillText(fit(pd.places[0].team.toUpperCase(), 980), W / 2, y); y += 70;
+      c.font = '600 40px Inter, Arial, sans-serif'; c.fillStyle = '#ffffffcc';
+      pd.places.slice(1).forEach((p) => { c.fillText((p.rank === 2 ? '🥈 ' : '🥉 ') + fit(p.team, 800), W / 2, y); y += 56; });
+    } else { c.fillStyle = '#ffd23f'; c.font = '800 54px Barlow Condensed, Arial Narrow, sans-serif'; c.fillText('TOURNOI EN COURS', W / 2, y); y += 70; }
+    y += 30;
+    const rows = Tour.standings(t);
+    c.textAlign = 'left';
+    if (rows.length && t.format !== 'groups') {
+      c.fillStyle = '#ffffff66'; c.font = '700 26px Inter, Arial, sans-serif'; c.fillText('CLASSEMENT', 70, y); y += 20;
+      rows.slice(0, 10).forEach((q, i) => {
+        y += 52; c.fillStyle = i < 3 ? '#ffd23f' : '#fff'; c.font = '700 36px Inter, Arial, sans-serif'; c.fillText((i + 1) + '.', 70, y);
+        c.font = '600 36px Inter, Arial, sans-serif'; c.fillStyle = '#fff'; c.fillText(fit(q.team, 560), 140, y);
+        c.textAlign = 'right'; c.fillStyle = '#ffffffaa'; c.fillText(q.j + ' j', 800, y); c.fillStyle = '#ffd23f'; c.font = '800 38px Inter, Arial, sans-serif'; c.fillText(q.pts + ' pts', 1010, y); c.textAlign = 'left';
+      });
+      y += 20;
+    } else {
+      c.fillStyle = '#ffffff66'; c.font = '700 26px Inter, Arial, sans-serif'; c.fillText('DERNIERS RÉSULTATS', 70, y); y += 20;
+      Tour.recent(t, 10).forEach((m) => { y += 52; c.fillStyle = '#fff'; c.font = '600 34px Inter, Arial, sans-serif'; c.textAlign = 'left'; c.fillText(fit(m.h + '  ' + m.sh + ' – ' + m.sa + '  ' + m.a, 940), 70, y); });
+      y += 20;
+    }
+    c.textAlign = 'center'; c.fillStyle = '#ffffffcc'; c.font = '600 34px Inter, Arial, sans-serif';
+    const lines = [st.played + '/' + st.total + ' matchs · ' + st.goals + ' buts · ' + st.avg + ' par match'];
+    if (st.bestAttack) lines.push('⚔️ Meilleure attaque : ' + st.bestAttack.team + ' (' + st.bestAttack.n + ')');
+    if (st.bestDefense) lines.push('🛡️ Meilleure défense : ' + st.bestDefense.team + ' (' + st.bestDefense.n + ')');
+    lines.forEach((l, i) => c.fillText(fit(l, 980), W / 2, Math.max(y + 60, 1170) + i * 46 - (lines.length > 2 ? 40 : 0)));
+    c.fillStyle = '#ffffff77'; c.font = '600 28px Inter, Arial, sans-serif'; c.fillText('Arena Live · ' + new Date().toLocaleDateString('fr-FR'), W / 2, 1315);
+    return cv;
+  }
+
   /* ---- tableau d'affichage (spectateurs + écran de projection) ---- */
   const TEAM_HTML = (s) => `<div class="b-team" data-side="${s}"><img class="b-logo" alt=""><div class="b-name"></div><div class="b-poss"></div><div class="b-score">0</div><div class="b-sets"></div><div class="b-so"></div><div class="b-tm"></div><div class="b-fouls"></div><div class="b-stats"></div><div class="b-excl"></div></div>`;
   const TEMPLATE = `
@@ -510,6 +754,8 @@
     <div class="b-banner"><div><div class="b-banner-title"></div><div class="b-banner-sub"></div></div></div>
     <div class="b-poll"></div>
     <div class="b-ov"><div class="b-ov-in"></div></div>
+    <button class="b-tbtn" type="button">🏅 Tournoi</button>
+    <div class="b-sheet"><div class="sh-head"><div class="sh-tabs"></div><button class="sh-x" type="button">✕</button></div><div class="sh-body"></div></div>
   </div>
   <div class="toasts"></div>
   <div class="celebrate"><div class="cel-big"></div><div class="cel-sub"></div></div>`;
@@ -525,10 +771,11 @@
     const el = {
       sport: q('.b-sport'), period: q('.b-period'), status: q('.b-status'), clock: q('.b-ct'), clockBox: q('.b-clock'),
       add: q('.b-add'), viewers: q('.b-viewers'), pscores: q('.b-pscores'), spons: q('.b-spons'),
-      banner: q('.b-banner'), poll: q('.b-poll'), ov: q('.b-ov'), ovIn: q('.b-ov-in'),
+      banner: q('.b-banner'), poll: q('.b-poll'), ov: q('.b-ov'), ovIn: q('.b-ov-in'), tbtn: q('.b-tbtn'), sheet: q('.b-sheet'), shTabs: q('.sh-tabs'), shBody: q('.sh-body'),
       bt: q('.b-banner-title'), bs: q('.b-banner-sub'), toasts: q('.toasts'), cel: q('.celebrate'),
       celBig: q('.cel-big'), celSub: q('.cel-sub'),
     };
+    let predsNow = null, sheetOpen = false, sheetTab = 'main', tourSig = '', followName = null, fSnap = null, fNotified = {}, fScore = null, pname = '', picks = {};
     let hiddenPoll = null, S = null, lastEvt, exNodes = [], votesNow = null, viewersN = 0, ovTimed = null, ovPersist = null, sponsIdx = -1, sponsKey = '';
     const prevScore = { h: null, a: null };
 
@@ -588,18 +835,15 @@
       wrap.appendChild(cols);
       return wrap;
     }
-    function ovTable(state) {
-      const wrap = mk('div', 'ov-table');
-      wrap.appendChild(mk('div', 'ov-title', '🏆 CLASSEMENT'));
-      const tb = mk('table', 'ov-tb');
-      const head = mk('tr'); ['#', 'Équipe', 'J', 'V', 'N', 'D', '+/-', 'Pts'].forEach((h) => head.appendChild(mk('th', '', h))); tb.appendChild(head);
-      standings(state.tour).forEach((r, i) => {
-        const tr = mk('tr'); if (state.tour && state.tour.cur) { const m = (state.tour.matches || []).find((x) => x.id === state.tour.cur); if (m && (m.h === r.team || m.a === r.team)) tr.className = 'live'; }
-        [i + 1, r.team, r.j, r.v, r.n, r.d, (r.bp - r.bc > 0 ? '+' : '') + (r.bp - r.bc), r.pts].forEach((v, k) => tr.appendChild(mk('td', k === 1 ? 'tn' : k === 7 ? 'tp' : '', v)));
-        tb.appendChild(tr);
-      });
-      wrap.appendChild(tb);
-      return wrap;
+    function ctxFor(readonly) { return { kind, readonly, follow: kind === 'phone' ? followName : null, preds: predsNow, picks, pname, setFollow, pick: doPick, setName }; }
+    function ovTable(state) { // classement / tableau demandé par l'animateur (affichage temporaire)
+      const t = state.tour; const w = mk('div', 'tp');
+      if (!t) return w;
+      return tpBuild(t.format === 'ko' || t.format === 'double' ? 'bracket' : 'table', state, ctxFor(true));
+    }
+    function ovTourScreen(state) {
+      const v = screenView(state); tourSig = v + '|' + (state.tour.screen.t0 || 0);
+      return tpBuild(v, state, ctxFor(true));
     }
     function ovSummary(state) {
       const st = stats(state), wrap = mk('div', 'ov-sum');
@@ -675,8 +919,8 @@
       return wrap;
     }
     function showOv(kindName, state) {
-      const node = kindName === 'lineup' ? ovLineup(state) : kindName === 'table' ? ovTable(state) : kindName === 'pollres' ? ovPollRes(state) : ovSummary(state);
-      el.ovIn.textContent = ''; el.ovIn.appendChild(node); el.ov.classList.add('show');
+      const node = kindName === 'lineup' ? ovLineup(state) : kindName === 'table' ? ovTable(state) : kindName === 'pollres' ? ovPollRes(state) : kindName === 'tour' ? ovTourScreen(state) : ovSummary(state);
+      el.ovIn.textContent = ''; el.ovIn.appendChild(node); el.ov.classList.add('show'); fitAll(el.ovIn);
     }
     function hideOv() { el.ov.classList.remove('show'); }
 
@@ -711,9 +955,97 @@
       el.poll.classList.add('show');
     }
 
-    function render(state, votes) {
+    /* ----- suivi d'équipe, pronostics, feuille « Tournoi » (téléphones) ----- */
+    const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} };
+    function loadTourPrefs(t) {
+      pname = lsGet('arena_pname') || '';
+      try { const f = JSON.parse(lsGet('arena_follow') || 'null'); followName = f && f.tid === t.id && t.teams.indexOf(f.team) >= 0 ? f.team : null; } catch (_) { followName = null; }
+      try { picks = JSON.parse(lsGet('arena_picks_' + t.id) || '{}') || {}; } catch (_) { picks = {}; }
+    }
+    function setFollow(n) { const t = S && S.tour; if (!t) return; followName = n; lsSet('arena_follow', n ? JSON.stringify({ tid: t.id, team: n }) : null); fSnap = null; fNotified = {}; if (n) toast('⭐ Vous suivez ' + n, '#ffd23f'); drawSheet(true); }
+    function setName(v) { pname = String(v || '').trim().slice(0, 16); lsSet('arena_pname', pname); }
+    function doPick(mid, k) {
+      const t = S && S.tour; if (!t) return;
+      picks[mid] = k; lsSet('arena_picks_' + t.id, JSON.stringify(picks));
+      fetch('/api/pred', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mid, pick: k, tid: tid(), name: pname }) }).then((r) => { if (!r.ok) { delete picks[mid]; lsSet('arena_picks_' + t.id, JSON.stringify(picks)); toast('Ce match est fermé aux pronostics', '#ff8a2b'); drawSheet(true); } }).catch(() => {});
+      drawSheet(true);
+    }
+    function drawSheet(force) {
+      const t = S && S.tour;
+      if (kind !== 'phone' || !t) { el.tbtn.style.display = 'none'; el.sheet.classList.remove('show'); return; }
+      el.tbtn.style.display = sheetOpen ? 'none' : 'block';
+      el.sheet.classList.toggle('show', sheetOpen);
+      if (!sheetOpen) return;
+      const typing = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('tp-name');
+      if (typing && !force) return;
+      const tabs = [['main', t.format === 'ko' || t.format === 'double' ? '🌳 Tableau' : '🏆 Classement']];
+      if (t.format === 'groups') tabs.push(['bracket', '🌳 Phase finale']);
+      tabs.push(['next', '📅 Matchs'], ['recent', '✅ Résultats']);
+      if (t.pred && (t.pred.on || t.pred.show)) tabs.push(['pronos', '🎯 Pronos']);
+      tabs.push(['team', '⭐ Mon équipe']);
+      if (!tabs.some((x) => x[0] === sheetTab)) sheetTab = 'main';
+      const sig = JSON.stringify([sheetTab, followName, predsNow, picks, t.matches.map((m) => [m.id, m.h, m.a, m.sh, m.sa, m.done, m.live, m.slot]), t.cur, t.cur && S.score, t.pred, pname]);
+      if (!force && el.sheet.dataset.sig === sig) return;
+      el.sheet.dataset.sig = sig;
+      el.shTabs.textContent = '';
+      tabs.forEach(([k, l]) => { const b = mk('button', 'sh-tab' + (k === sheetTab ? ' on' : ''), l); b.onclick = () => { sheetTab = k; drawSheet(true); }; el.shTabs.appendChild(b); });
+      const top = el.shBody.scrollTop;
+      el.shBody.textContent = '';
+      const view = sheetTab === 'main' ? (t.format === 'ko' || t.format === 'double' ? 'bracket' : 'table') : sheetTab;
+      el.shBody.appendChild(tpBuild(view, S, ctxFor(false)));
+      const card = mk('button', 'ov-btn sh-card', '📸 Enregistrer la carte du tournoi');
+      card.onclick = () => { const cv = tourCanvas(S), a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'tournoi.png'; a.click(); };
+      el.shBody.appendChild(card);
+      fitAll(el.shBody); el.shBody.scrollTop = top;
+    }
+    el.tbtn.onclick = () => { sheetOpen = true; drawSheet(true); };
+    root.querySelector('.sh-x').onclick = () => { sheetOpen = false; drawSheet(true); };
+
+    // alertes « mon équipe » : but, fin de match, match qui approche
+    function followCheck(state) {
+      const t = state.tour;
+      if (kind !== 'phone' || !t) { fSnap = null; return; }
+      if (loadedTour !== t.id) { loadedTour = t.id; loadTourPrefs(t); fSnap = null; fNotified = {}; fScore = null; }
+      if (!followName) { fSnap = null; return; }
+      const buzz = (p) => { if (opts.vibrate && navigator.vibrate) navigator.vibrate(p); };
+      const mine = Tour.teamMatches(t, followName), snap = {};
+      mine.forEach((m) => { snap[m.id] = [m.done, m.sh, m.sa, isLiveM(state, m)]; });
+      if (fSnap) {
+        mine.forEach((m) => {
+          const o = fSnap[m.id], n = snap[m.id], opp = m.h === followName ? m.a : m.h;
+          if (!o) return;
+          if (!o[3] && n[3] && !n[0]) { toast('⭐ ' + followName + ' entre en jeu face à ' + (opp || '…') + ' !', '#ffd23f'); buzz([100, 50, 100]); }
+          if (!o[0] && n[0]) { const w = Tour.winnerSide(m), me = m.h === followName ? 'h' : 'a'; toast('⭐ ' + (w === me ? 'VICTOIRE' : w ? 'Défaite' : 'Match nul') + ' · ' + m.h + ' ' + m.sh + '–' + m.sa + ' ' + m.a, w === me ? '#2ecc71' : '#ff8a2b'); buzz([200, 80, 200, 80, 200]); }
+          else if (o[0] === n[0] && (o[1] !== n[1] || o[2] !== n[2]) && n[3]) toast('⭐ ' + m.h + ' ' + n[1] + '–' + n[2] + ' ' + m.a, '#4fd8ff');
+        });
+      }
+      fSnap = snap;
+      // but de mon équipe sur le panneau principal
+      const cm = t.cur && mine.find((m) => m.id === t.cur);
+      if (cm && state.score) {
+        const hIsH = state.teams.h.name === cm.h, my = hIsH ? (cm.h === followName ? 'h' : 'a') : (cm.h === followName ? 'a' : 'h');
+        const v = state.setMode ? null : state.score[my];
+        if (v !== null) { if (fScore && fScore.id === cm.id && v > fScore.v) { toast('⭐ BUT pour ' + followName + ' !', '#ffd23f'); buzz([300, 100, 300]); } fScore = { id: cm.id, v }; }
+      } else fScore = null;
+    }
+    let loadedTour = null;
+    function followTime() {
+      const t = S && S.tour; if (kind !== 'phone' || !t || !followName) return;
+      const nm = Tour.teamMatches(t, followName).filter((m) => !m.done && m.slot != null && !isLiveM(S, m)).sort((a, b) => a.slot - b.slot)[0];
+      if (!nm) return;
+      const tm = Tour.timeOf(t, nm).split(':'); if (tm.length < 2) return;
+      const d = new Date(now()); d.setHours(parseInt(tm[0], 10), parseInt(tm[1], 10), 0, 0);
+      const mins = (d.getTime() - now()) / 60000, opp = nm.h === followName ? nm.a : nm.h, where = t.fields > 1 && nm.field != null ? ' · ' + Tour.fieldName(t, nm.field) : '';
+      if (mins <= 10 && mins > 2 && !fNotified[nm.id + 'a']) { fNotified[nm.id + 'a'] = 1; toast('⭐ ' + followName + ' joue dans ' + Math.round(mins) + ' min' + where + ' · vs ' + (opp || '…'), '#ffd23f'); if (opts.vibrate && navigator.vibrate) navigator.vibrate([150, 80, 150]); }
+      if (mins <= 2 && mins > -10 && !fNotified[nm.id + 'b']) { fNotified[nm.id + 'b'] = 1; toast('⭐ Le match de ' + followName + ' va commencer' + where, '#ff8a2b'); if (opts.vibrate && navigator.vibrate) navigator.vibrate([250, 100, 250]); }
+    }
+    let followT = 0;
+
+    function render(state, votes, preds) {
       S = state;
       if (votes !== undefined) votesNow = votes;
+      if (preds !== undefined) predsNow = preds;
       if (state) setTheme(state.theme);
       if (!state) {
         el.bt.textContent = 'En attente du match…';
@@ -828,10 +1160,13 @@
       el.spons.style.display = items.length ? '' : 'none';
 
       // panneaux plein cadre
-      const want = state.finished ? 'summary' : (state.pollView && state.pollView.ids && state.pollView.ids.length ? 'pollres' : null);
+      const ts = state.tour && state.tour.screen, tourOn = !!(ts && ts.on && state.tour && (kind === 'ecran' || ts.phones));
+      const want = tourOn ? 'tour' : state.finished ? 'summary' : (state.pollView && state.pollView.ids && state.pollView.ids.length ? 'pollres' : null);
       if (want) { if (ovPersist !== want) { ovPersist = want; ovTimed = null; } showOv(want, state); }
       else if (ovPersist) { ovPersist = null; hideOv(); }
       renderPoll(state);
+      if (state.tour && state.tour.id) followCheck(state);
+      drawSheet(false);
 
       // évènement (toast + son éventuel sur l'écran de projection)
       const evId = state.evt ? state.evt.id : null;
@@ -882,6 +1217,9 @@
         n.card.classList.toggle('urgent', left <= 10);
         n.time.textContent = fmt(left);
       });
+      // écran de tournoi : rotation automatique des vues, ajustement du tableau
+      if (ovPersist === 'tour' && S.tour && S.tour.screen) { const v = screenView(S) + '|' + (S.tour.screen.t0 || 0); if (v !== tourSig) showOv('tour', S); }
+      if (t - followT > 5000) { followT = t; followTime(); }
       // fin d'un panneau temporaire
       if (ovTimed && t >= ovTimed.until) { ovTimed = null; if (!ovPersist) hideOv(); }
       // rotation des sponsors
@@ -900,5 +1238,5 @@
     return { render, tick, toast, setViewers: (n) => { viewersN = n; showViewers(); } };
   }
 
-  global.Live = { AUDIO_LIB, THEMES, fx: FX, now, syncTime, fmt, clockInfo, periodWord, shortWord, stats, standings, summaryCanvas, play, playKey, soundCatalog, setTheme, connect, qr, mountBoard };
+  global.Live = { AUDIO_LIB, THEMES, fx: FX, now, syncTime, fmt, clockInfo, periodWord, shortWord, stats, standings, summaryCanvas, tourCanvas, tourPanel: tpBuild, fitAll, play, playKey, soundCatalog, setTheme, connect, qr, mountBoard };
 })(window);

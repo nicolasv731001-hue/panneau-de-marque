@@ -14,13 +14,14 @@
 <body>
 <div id="board"></div>
 <div class="conn" id="conn"><i></i><span>Connexion…</span></div>
+<script src="/tour.js"></script>
 <script src="/live.js"></script>
 <script>
   const board = Live.mountBoard(document.getElementById('board'), { vibrate: true });
   board.render(null);
   const conn = document.getElementById('conn');
   Live.connect(
-    (state, m) => board.render(state, m && m.votes),
+    (state, m) => board.render(state, m && m.votes, m && m.preds),
     (ok) => { conn.classList.toggle('ok', ok); conn.lastChild.textContent = ok ? 'En direct' : 'Reconnexion…'; },
     'spectator',
     (n) => board.setViewers(n)

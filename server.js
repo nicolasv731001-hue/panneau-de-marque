@@ -30,6 +30,9 @@ let state = null;
 let rev = 0;
 const clients = new Map(); // res -> rôle ('spectator' | 'ecran' | 'admin' | 'aide')
 let votes = { id: null, counts: [], voters: new Set() }; // sondage du public
+const Tour = require('./tour.js');
+let preds = { tour: null, users: new Map() }; // pronostics : tid -> { name, picks:{matchId:'h'|'d'|'a'} }
+let predsCache = null;
 
 try {
   const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
@@ -85,7 +88,27 @@ function readBody(req, limit = 2 * 1024 * 1024) {
 /* ---------- diffusion ---------- */
 const viewerCount = () => { let n = 0; for (const r of clients.values()) if (r === 'spectator') n++; return n; };
 const votesOut = () => ({ id: votes.id, counts: votes.counts });
-const payload = () => JSON.stringify({ state, rev, now: Date.now(), viewers: viewerCount(), votes: votesOut() });
+/* pronostics : classement (top 10) + répartition des choix par match, recalculés seulement quand quelque chose change */
+function predsOut() {
+  const t = state && state.tour;
+  if (!t || !t.pred || !t.pred.on && !t.pred.show) return null;
+  if (predsCache) return predsCache;
+  const byId = {}; (t.matches || []).forEach((m) => { byId[m.id] = m; });
+  const counts = {}, board = [];
+  for (const u of preds.users.values()) {
+    let pts = 0, ok = 0, n = 0;
+    for (const id of Object.keys(u.picks)) {
+      const m = byId[id]; if (!m) continue;
+      const c = counts[id] || (counts[id] = [0, 0, 0]); c[u.picks[id] === 'h' ? 0 : u.picks[id] === 'd' ? 1 : 2]++;
+      if (m.done && !m.bye) { n++; if (Tour.outcome(m) === u.picks[id]) { ok++; pts += 3; } }
+    }
+    board.push({ n: u.name, p: pts, c: ok, t: n });
+  }
+  board.sort((a, b) => b.p - a.p || b.c - a.c || a.n.localeCompare(b.n));
+  predsCache = { board: board.slice(0, 10), counts, players: preds.users.size };
+  return predsCache;
+}
+const payload = () => JSON.stringify({ state, rev, now: Date.now(), viewers: viewerCount(), votes: votesOut(), preds: predsOut() });
 let voteTimer = null;
 function scheduleVotes() { if (voteTimer) return; voteTimer = setTimeout(() => { voteTimer = null; broadcast(); }, 700); }
 function broadcast() {
@@ -140,6 +163,7 @@ const STATIC = {
   '/theme.css': ['theme.css', 'text/css; charset=utf-8'],
   '/aide': ['aide.html', 'text/html; charset=utf-8'],
   '/admin-extra.js': ['admin-extra.js', 'application/javascript; charset=utf-8'],
+  '/tour.js': ['tour.js', 'application/javascript; charset=utf-8'],
 };
 
 const server = http.createServer(async (req, res) => {
@@ -185,6 +209,24 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
 
+    if (req.method === 'POST' && p === '/api/pred') {
+      let b; try { b = JSON.parse(await readBody(req, 2048)); } catch (_) { return json(res, 400, { error: 'JSON invalide' }); }
+      const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      if (!rateOk('pred:' + ip, 120, 60000)) return json(res, 429, { error: 'Trop de pronostics' });
+      const t = state && state.tour;
+      if (!t || !t.pred || !t.pred.on) return json(res, 409, { error: 'Pronostics fermés' });
+      const m = (t.matches || []).find((x) => x.id === String(b.mid));
+      const tid = String(b.tid || '').slice(0, 40), pick = String(b.pick);
+      if (!m || !tid || m.done || m.live || t.cur === m.id || !m.h || !m.a) return json(res, 409, { error: 'Match fermé aux pronostics' });
+      if (!(pick === 'h' || pick === 'a' || (pick === 'd' && !m.nd))) return json(res, 400, { error: 'Choix invalide' });
+      if (preds.tour !== t.id) preds = { tour: t.id, users: new Map() };
+      let u = preds.users.get(tid);
+      if (!u) { if (preds.users.size >= 5000) return json(res, 429, { error: 'Complet' }); u = { name: 'Anonyme', picks: {} }; preds.users.set(tid, u); }
+      const nm = String(b.name || '').replace(/[<>&"'\u0000-\u001f]/g, '').trim().slice(0, 16); if (nm) u.name = nm;
+      u.picks[m.id] = pick; predsCache = null; scheduleVotes();
+      return json(res, 200, { ok: true });
+    }
+
     if (req.method === 'POST' && p === '/api/assist') {
       const given = String(req.headers['x-pin'] || '');
       const okPin = (ASSIST_PIN && crypto.timingSafeEqual(sha(given), sha(ASSIST_PIN))) || pinOk(req);
@@ -212,6 +254,8 @@ const server = http.createServer(async (req, res) => {
       }
       const pid = s.poll && s.poll.id ? String(s.poll.id) : null;
       if (pid !== votes.id) votes = { id: pid, counts: pid ? new Array(Math.min(8, (s.poll.opts || []).length)).fill(0) : [], voters: new Set() };
+      if (!s.tour || (preds.tour && preds.tour !== s.tour.id)) preds = { tour: s.tour ? s.tour.id : null, users: new Map() };
+      predsCache = null;
       state = s; rev++;
       broadcast(); save(); updateKeepAlive();
       return json(res, 200, { ok: true, rev });

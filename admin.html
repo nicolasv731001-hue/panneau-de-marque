@@ -207,6 +207,34 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
 .spons-logos .sl { position:relative; background:#fff; border-radius:10px; padding:6px; }
 .spons-logos img { height:46px; max-width:110px; object-fit:contain; display:block; }
 .spons-logos button { position:absolute; top:-6px; right:-6px; border:0; border-radius:50%; width:20px; height:20px; background:var(--danger); color:#fff; cursor:pointer; font-size:.7rem; }
+.tr-left, .tr-right { display:flex; flex-direction:column; gap:6px; min-height:0; }
+.tr-left textarea { flex:1; min-height:60px; height:auto; }
+.tr-row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:end; }
+.tr-row4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; align-items:end; }
+.tr-chk { display:flex; gap:8px; align-items:center; font-size:.82rem; font-weight:600; }
+.tr-chk input { width:auto; flex:none; margin:0; }
+.tmg-side .ov-line { font-size:.8rem; }
+.tr-fmt { display:none; } .tr-fmt.on { display:block; } .tr-fmt.tr-chk.on { display:flex; }
+.tr-right select, .tr-right input, .tr-left select, .tr-left input[type=text], .tr-left input[type=number] { padding:7px 8px; font-size:.82rem; }
+.tmg { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px; height:68dvh; min-height:0; }
+.tmg-l, .tmg-r { min-height:0; display:flex; flex-direction:column; gap:6px; }
+.tmg-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:4px; scrollbar-width:thin; }
+.tmg-r .tmg-side { flex:1; min-height:0; overflow:auto; background:var(--surface2); border-radius:12px; padding:6px; }
+.tmg-row { display:grid; grid-template-columns:48px minmax(0,1fr) auto auto; gap:6px; align-items:center; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:4px 8px; font-size:.82rem; text-align:left; }
+.tmg-row.done { opacity:.75; } .tmg-row.cur { border-color:var(--accent); } .tmg-row.tbd { opacity:.55; }
+.tmg-row small { color:var(--muted); display:block; font-size:.68rem; }
+.tmg-row button { background:var(--btn); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:4px 8px; cursor:pointer; font-family:inherit; font-weight:700; }
+.tmg-row button.go { background:var(--accent); color:#fff; border-color:transparent; }
+.tmg-hd { font-size:.65rem; font-weight:800; letter-spacing:1px; color:var(--muted); margin-top:4px; text-align:left; }
+.tmg-foot { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.tmg-foot button { background:var(--btn); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 4px; font-weight:700; cursor:pointer; font-size:.78rem; font-family:inherit; }
+.tmg-side .tp { gap:6px; } .tmg-side .ov-title { font-size:1rem; } .tmg-side .ov-tb { font-size:.78rem; width:100%; } .tmg-side .br-fit { height:46dvh; }
+.tmg-stats { font-size:.8rem; line-height:1.5; text-align:left; margin-top:6px; }
+.te-row { display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center; margin:10px 0; }
+.te-row input { text-align:center; font-size:1.6rem; font-weight:800; padding:8px; }
+.te-row span { font-weight:800; text-align:center; overflow-wrap:anywhere; }
+#tr-next .tmg-row { grid-template-columns:44px minmax(0,1fr) auto auto; font-size:.76rem; padding:3px 6px; }
+.cp-btns2 { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
 .tour-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:5px; scrollbar-width:thin; max-height:28dvh; }
 .tour-m { display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:5px 10px; font-size:.82rem; font-weight:700; }
 .tour-m.done { opacity:.7; } .tour-m.cur { border-color:var(--accent); }
@@ -368,22 +396,54 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
       </section>
       <section class="cfg-pane" id="pane-tour">
         <div class="cfg-col2">
-          <div class="config-section">
-            <h3>🏅 ÉQUIPES DU TOURNOI (une par ligne)</h3>
-            <textarea id="tour-teams" style="min-height:120px;height:34dvh" placeholder="Les Aigles&#10;Les Lions&#10;Les Tigres&#10;Les Loups"></textarea>
-            <div class="cfg-grid4" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr 1fr">
-              <div><label>Victoire</label><input type="number" id="tour-pw" value="3"></div>
-              <div><label>Nul</label><input type="number" id="tour-pd" value="1"></div>
-              <div><label>Défaite</label><input type="number" id="tour-pl" value="0"></div>
-              <div><label>Aller-retour</label><select id="tour-ar"><option value="0">Non</option><option value="1">Oui</option></select></div>
+          <div class="config-section tr-left">
+            <h3>🏅 TOURNOI</h3>
+            <div class="tr-row2">
+              <div><label>Nom du tournoi</label><input type="text" id="tour-name" maxlength="40" placeholder="Tournoi du samedi"></div>
+              <div><label>Format</label><select id="tour-format" onchange="tourFormatUI()">
+                <option value="league">Championnat (tous contre tous)</option><option value="swiss">Système suisse</option><option value="groups">Poules puis phase finale</option>
+                <option value="ko">Élimination directe</option><option value="double">Double élimination</option></select></div>
             </div>
-            <button class="btn" style="background:var(--accent);width:100%;margin-top:8px" onclick="genTour()">📅 Générer le calendrier</button>
-            <button class="btn" style="background:#444;width:100%;margin-top:6px" onclick="clearTour()">🗑 Supprimer le tournoi</button>
+            <div class="tr-fmt" data-f="swiss"><div class="tr-row2"><div><label>Nombre de rondes</label><input type="number" id="tour-rounds" min="1" max="12" placeholder="auto"></div><div class="cfg-hint">Équipes de même niveau, sans rejouer le même adversaire. « auto » = log2(équipes).</div></div></div>
+            <div class="tr-fmt" data-f="groups"><div class="tr-row2"><div><label>Nombre de poules</label><select id="tour-groups"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></div><div><label>Qualifiés par poule</label><select id="tour-adv"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div></div></div>
+            <div class="tr-row2">
+              <label class="tr-chk tr-fmt" data-f="groups ko"><input type="checkbox" id="tour-third"> Match pour la 3e place</label>
+              <div class="tr-fmt" data-f="league groups"><label>Aller-retour</label><select id="tour-ar"><option value="0">Non</option><option value="1">Oui</option></select></div>
+            </div>
+            <label>Équipes (une par ligne, 32 max)</label>
+            <textarea id="tour-teams" placeholder="Les Aigles&#10;Les Lions&#10;Les Tigres&#10;Les Loups"></textarea>
+            <div class="tr-row2"><button class="btn" style="background:var(--accent)" onclick="genTour()">📅 Générer le tournoi</button><button class="btn" style="background:#444" onclick="clearTour()">🗑 Supprimer</button></div>
+            <div id="tour-sum" class="cfg-hint"></div>
+            <button class="btn" style="background:#333;width:100%" onclick="openTourMgr()">📋 Matchs, résultats &amp; classement</button>
           </div>
-          <div class="config-section" style="display:flex;flex-direction:column;min-height:0">
-            <h3>📋 MATCHS &amp; CLASSEMENT</h3>
-            <div id="tour-matches" class="tour-list"></div>
-            <div id="tour-table"></div>
+          <div class="config-section tr-right">
+            <h3>📏 RÈGLES</h3>
+            <div class="tr-row4">
+              <div><label>Barème</label><select id="tour-preset" onchange="tourPreset()"><option value="3,1,0">Foot 3-1-0</option><option value="2,1,0">Basket / Hand 2-1-0</option><option value="1,0,0">Victoire seule</option><option value="4,2,0">Rugby 4-2-0</option><option value="">Personnalisé</option></select></div>
+              <div><label>Victoire</label><input type="number" id="tour-pw" value="3" onchange="applyTourRules()"></div>
+              <div><label>Nul</label><input type="number" id="tour-pd" value="1" onchange="applyTourRules()"></div>
+              <div><label>Défaite</label><input type="number" id="tour-pl" value="0" onchange="applyTourRules()"></div>
+            </div>
+            <label>Départage des égalités (dans l'ordre)</label>
+            <div class="tr-row4">
+              <select id="tour-tb1" onchange="applyTourRules()"></select><select id="tour-tb2" onchange="applyTourRules()"></select>
+              <select id="tour-tb3" onchange="applyTourRules()"></select><select id="tour-tb4" onchange="applyTourRules()"></select>
+            </div>
+            <div class="tr-row2">
+              <label class="tr-chk"><input type="checkbox" id="tour-nodraw" onchange="applyTourRules()"> Pas de nul en poules / championnat</label>
+              <div><select id="tour-drawmode" onchange="applyTourRules()"><option value="so">Égalité en phase finale : tirs au but</option><option value="ot">Égalité : prolongation puis tirs au but</option></select></div>
+            </div>
+            <h3 style="margin-top:6px">🕒 PLANNING &amp; TERRAINS</h3>
+            <div class="tr-row4">
+              <div><label>Terrains</label><input type="number" id="tour-fields" min="1" max="8" value="1" onchange="applyTourRules()"></div>
+              <div><label>Début</label><input type="time" id="tour-start" value="09:00" onchange="applyTourRules()"></div>
+              <div><label>Durée (min)</label><input type="number" id="tour-dur" min="1" max="240" value="20" onchange="applyTourRules()"></div>
+              <div><label>Pause (min)</label><input type="number" id="tour-gap" min="0" max="60" value="5" onchange="applyTourRules()"></div>
+            </div>
+            <div class="tr-row2">
+              <div><label>Noms des terrains (séparés par des virgules)</label><input type="text" id="tour-fnames" placeholder="Terrain A, Terrain B" onchange="applyTourRules()"></div>
+              <div><label>Pauses (heure + minutes)</label><input type="text" id="tour-breaks" placeholder="12:30 +45, 16:00 +15" onchange="applyTourRules()"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -459,6 +519,7 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
         <button class="on" data-t="match" onclick="cpTab('match')">⏱️ Match</button>
         <button data-t="fx" onclick="cpTab('fx')">🎁 Animations</button>
         <button data-t="pub" onclick="cpTab('pub')">📊 Public</button>
+        <button data-t="tour" id="cp-tour-tab" style="display:none" onclick="cpTab('tour')">🏅 Tournoi</button>
       </div>
       <div class="cp-pane on" id="cp-match">
         <div class="cp-lbl">AJUSTER LE CHRONO</div>
@@ -493,6 +554,16 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
           <button onclick="exportCSV()">⬇ CSV</button>
           <button onclick="printSheet()">🖨 Feuille de match</button>
         </div>
+      </div>
+      <div class="cp-pane" id="cp-tour">
+        <div class="cp-lbl" id="tr-info">TOURNOI</div>
+        <div class="cp-lbl">ÉCRAN GÉANT (projection)</div>
+        <div class="cp-btns4"><button onclick="tourScreen('main')">🏆 Classement</button><button onclick="tourScreen('next')">📅 Prochains</button><button onclick="tourScreen('recent')">✅ Résultats</button><button onclick="tourScreen('podium')">🥇 Podium</button></div>
+        <div class="cp-btns3"><button onclick="tourScreen('auto')">🔄 Auto</button><button onclick="tourScreen('bracket')">🌳 Tableau</button><button onclick="tourScreen(null)">⛔ Masquer</button></div>
+        <div class="cp-toggles"><label><input type="checkbox" id="tr-phones" onchange="tourPhones(this.checked)"> 📱 Aussi sur les téléphones</label><label><input type="checkbox" id="tr-pred" onchange="tourPred(this.checked)"> 🎯 Pronostics ouverts</label></div>
+        <div class="cp-lbl">PROCHAINS MATCHS</div>
+        <div id="tr-next"></div>
+        <div class="cp-btns3"><button onclick="openTourMgr()">📋 Gérer</button><button onclick="tourScreen('pronos')">🎯 Pronos écran</button><button class="end" onclick="announceChampion()">🏆 Vainqueur</button></div>
       </div>
       <div class="cp-hist" id="event-log"></div>
     </section>
@@ -568,8 +639,24 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
 <div id="finish-popup" class="popup">
   <div class="popup-content wide"><h2 style="margin:0 0 10px;color:var(--clock)">🏁 Match terminé</h2>
     <div id="finish-sum" class="finish-sum"></div>
-    <div class="cp-btns3" style="margin-top:12px"><button onclick="saveCard()">📸 Carte PNG</button><button onclick="exportCSV()">⬇ CSV</button><button onclick="printSheet()">🖨 Feuille</button><button onclick="generatePDF()">📄 PDF</button><button onclick="reopenMatch()">↩ Rouvrir</button><button class="end" id="next-match-btn" onclick="nextTourMatch()">▶ Match suivant</button></div>
+    <div class="cp-btns3" style="margin-top:12px"><button onclick="saveCard()">📸 Carte PNG</button><button onclick="exportCSV()">⬇ CSV</button><button onclick="printSheet()">🖨 Feuille</button><button onclick="generatePDF()">📄 PDF</button><button onclick="reopenMatch()">↩ Rouvrir</button><button class="end" id="next-match-btn" onclick="nextTourMatch()">▶ Match suivant</button><button class="end" id="champ-btn" style="display:none" onclick="$('finish-popup').style.display='none';announceChampion()">🏆 Annoncer le vainqueur</button></div>
     <button onclick="$('finish-popup').style.display='none'" class="btn" style="width:100%;padding:12px;background:#333;margin-top:10px">FERMER</button></div>
+</div>
+<!-- TOURNOI : gestion des matchs -->
+<div id="tmg-popup" class="popup" onclick="if(event.target===this)closeTourMgr()">
+  <div class="popup-content wide" style="max-width:min(1100px,96vw)"><h2 style="margin:0 0 8px;color:var(--clock)" id="tmg-title">🏅 Tournoi</h2>
+    <div class="tmg"><div class="tmg-l"><div class="tmg-list" id="tmg-list"></div></div>
+      <div class="tmg-r"><div class="tmg-side" id="tmg-side"></div><div class="tmg-stats" id="tmg-stats"></div></div></div>
+    <div class="tmg-foot" style="margin-top:8px"><button onclick="exportTourCSV()">⬇ CSV complet</button><button onclick="printTour()">🖨 PDF / Imprimer</button><button onclick="saveTourCard()">📸 Carte du tournoi</button><button onclick="closeTourMgr()">FERMER</button></div></div>
+</div>
+<div id="tedit-popup" class="popup" onclick="if(event.target===this)closeTourEdit()">
+  <div class="popup-content"><h2 style="margin:0 0 6px;color:var(--clock)">✏️ Résultat du match</h2>
+    <div id="te-name" style="font-weight:700;color:var(--muted)"></div>
+    <div class="te-row"><span id="te-h"></span><div style="display:flex;gap:6px;align-items:center"><input type="number" id="te-sh" min="0" style="width:80px" oninput="teDraw()"><b>–</b><input type="number" id="te-sa" min="0" style="width:80px" oninput="teDraw()"></div><span id="te-a"></span></div>
+    <div id="te-tab" style="display:none"><label>Tirs au but (si égalité)</label><div class="te-row"><span></span><div style="display:flex;gap:6px;align-items:center"><input type="number" id="te-th" min="0" style="width:80px"><b>–</b><input type="number" id="te-ta" min="0" style="width:80px"></div><span></span></div></div>
+    <label class="tr-chk"><input type="checkbox" id="te-done" checked> Match terminé</label>
+    <div class="cfg-hint">Corriger un résultat recalcule le classement et le tableau. Les matchs suivants dont les équipes changent sont remis à zéro.</div>
+    <div class="cp-btns3" style="margin-top:10px"><button class="end" onclick="saveTourEdit()">✔ Enregistrer</button><button onclick="resetTourMatch()">↺ Remettre à zéro</button><button onclick="closeTourEdit()">Annuler</button></div></div>
 </div>
 <!-- CONFIGS -->
 <div id="cfgs-popup" class="popup" onclick="if(event.target===this)closeCfgs()">
@@ -586,6 +673,7 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
     <div id="keys-list" class="keys-list"></div>
     <div class="cp-btns3" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="btn" style="background:#444" onclick="resetKeys()">↺ Réinitialiser</button><button class="btn" style="background:var(--accent)" onclick="capturing=null;$('help-popup').style.display='none'">TERMINÉ</button></div></div>
 </div>
+<script src="/tour.js"></script>
 <script src="/live.js"></script>
 <script>
 const SPORTS = {
