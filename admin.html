@@ -135,7 +135,7 @@ header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; f
   .config-main-grid { grid-template-columns:1fr; }
   header { padding:0 8px; } header button { padding:8px 9px; }
 }
-.sport-rules{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.85rem;line-height:1.45}.sport-rules .sr-sum{color:var(--accent);margin:4px 0 6px;font-size:.8rem}.sport-rules .sr-txt{color:var(--muted);max-height:160px;overflow:auto}
+.sport-rules{margin-top:10px}.sr-chips{display:flex;flex-wrap:wrap;gap:6px}.sr-chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:.78rem}.sr-det{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.85rem}.sr-det summary{cursor:pointer;font-weight:700;color:var(--accent)}.sr-det ul{margin:8px 0 2px;padding-left:18px;line-height:1.5;color:var(--muted);max-height:220px;overflow:auto}.sr-det li{margin-bottom:5px}.sr-note{margin-top:6px;font-size:.72rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -366,8 +366,8 @@ const SPORTS = {
   squash: {"n":"Squash","e":"🥒","g":"Filet & raquette","p":5,"d":0,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"MANCHE","r":"Au meilleur des 5 manches de 11 points avec 2 points d'écart. Point à chaque échange. La balle doit toucher le mur frontal au-dessus de la ligne basse. Let / stroke décidés par l'arbitre en cas de gêne."},
   pelote: {"n":"Pelote basque","e":"🎾","g":"Filet & raquette","p":1,"d":0,"tm":0,"ex":0,"cards":{"yellow":0,"red":0,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"PARTIE","r":"Se joue en 30, 40 ou 50 points selon les spécialités (main nue, pala, cesta punta). On marque un point quand l'adversaire ne renvoie pas la pelote avant le 2e rebond ou la renvoie hors zone. Matchs en 1 manche ou 3 manches."},
   sepak: {"n":"Sepak takraw","e":"🦶","g":"Filet & raquette","p":3,"d":21,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"SET","r":"Volley au pied : 3 contre 3, ballon de rotin, on joue du pied, genou, poitrine et tête (pas de main). Au meilleur des 3 sets de 21 points (point à chaque échange, 2 d'écart). Maximum 3 touches par équipe."},
-  boxe: {"n":"Boxe","e":"🥊","g":"Combat","p":3,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"ROUND","r":"Rounds de 3 min (amateur 3×3, pro jusqu'à 12×3) avec 1 min de repos. Les juges attribuent en général 10 pts au vainqueur du round et 9 ou moins au perdant. Un KO (10 secondes au sol) ou arrêt de l'arbitre met fin au combat. Avertissements / jaune = déduction de point."},
-  judo: {"n":"Judo","e":"🥋","g":"Combat","p":1,"d":4,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"IPPON","v":10},{"l":"WAZA-ARI","v":1}],"w":"COMBAT","r":"Combat de 4 min (adultes), temps additionnel (golden score) en cas d'égalité. Ippon (projection nette, immobilisation 20 s, abandon) = victoire immédiate ; waza-ari = presque ippon (2 waza-ari ne font plus ippon). Chaque shido (pénalité) ; le 3e shido = perte. Le jaune du panneau sert à noter les shidos."},
+  boxe: {"n":"Boxe","e":"🥊","g":"Combat","p":3,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"POINT","v":1}],"w":"ROUND","r":"Rounds de 3 min (amateur 3×3, pro jusqu'à 12×3) avec 1 min de repos. Les juges attribuent en général 10 pts au vainqueur du round et 9 ou moins au perdant. Un KO (10 secondes au sol) ou arrêt de l'arbitre met fin au combat. Avertissement (jaune) = 1 point retiré."},
+  judo: {"n":"Judo","e":"🥋","g":"Combat","p":1,"d":4,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"IPPON","v":10},{"l":"WAZA-ARI","v":1}],"w":"COMBAT","r":"Combat de 4 min ; en cas d'égalité, prolongation « golden score » : le premier point gagne. Ippon (projection nette, immobilisation 20 s, abandon) = victoire immédiate ; waza-ari = presque ippon (2 waza-ari ne font plus ippon). Les shidos (pénalités) : le 3e fait perdre le combat. Le carton jaune du panneau sert à les noter."},
   taekwondo: {"n":"Taekwondo","e":"🥋","g":"Combat","p":3,"d":2,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"1 PT","v":1},{"l":"2 PTS","v":2},{"l":"3 PTS","v":3},{"l":"4 PTS","v":4},{"l":"5 PTS","v":5}],"w":"ROUND","r":"3 rounds de 2 min, 1 min de repos. Coup de pied ou de poing au plastron = 1 pt (poing) ou 2 pts (pied) ; coup de pied retourné = 4 pts ; coup de pied à la tête = 3 pts, retourné à la tête = 5 pts. KO ou 12 points d'écart = victoire anticipée."},
   escrime: {"n":"Escrime","e":"🤺","g":"Combat","p":3,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"TOUCHE","v":1}],"w":"ROUND","r":"Épée, fleuret ou sabre. Match en 3 périodes de 3 min ou jusqu'à 15 touches (5 en poule). Chaque touche valable = 1 point. Le jaune du panneau signale un avertissement, rouge = pénalité (point à l'adversaire)."},
   lutte: {"n":"Lutte","e":"🤼","g":"Combat","p":2,"d":3,"tm":0,"ex":0,"cards":{"yellow":1,"red":1,"blue":0,"white":0,"prison":0},"pts":[{"l":"1 PT","v":1},{"l":"2 PTS","v":2},{"l":"4 PTS","v":4},{"l":"5 PTS","v":5}],"w":"PÉRIODE","r":"2 périodes de 3 min. Points : prise simple (sortir l'adversaire / contrôle) = 1-2 pts, projection = 4 pts, projection de grande amplitude = 5 pts. Victoire immédiate par tombé (épaules au sol) ou supériorité technique de 10 points d'écart."},
@@ -605,8 +605,16 @@ function applyPreset() {
 function showRules() {
   const s = SPORTS[$('sport-preset').value]; if (!s) return;
   const clock = s.d ? s.p + ' × ' + s.d + ' min' : s.p + ' ' + s.w.toLowerCase() + (s.p > 1 ? 's' : '') + ' (sans chrono)';
-  const ex = s.cards.prison ? ' · exclusion proposée : ' + (s.ex >= 60 ? (s.ex / 60) + ' min' : s.ex + ' s') : '';
-  $('sport-rules').innerHTML = '<b>📖 Règles — ' + esc(s.n) + '</b><div class="sr-sum">Format proposé : ' + clock + (s.tm ? ' · ' + s.tm + ' temps mort(s)' : '') + ex + ' <i>(modifiable ci-dessous)</i></div><div class="sr-txt">' + esc(s.r) + '</div>';
+  const exs = s.ex >= 60 ? (s.ex / 60) + ' min' : s.ex + ' s';
+  const chips = [['⏱️', 'Format', clock]];
+  if (s.tm) chips.push(['⏸', 'Temps morts', s.tm]);
+  if (s.cards.prison) chips.push(['🚫', 'Exclusion', exs]);
+  const pts = s.pts.map((p) => p.l + (/\(\d+\)/.test(p.l) || p.v === 1 ? '' : ' = ' + p.v)).join(' · ');
+  chips.push(['🎯', 'Points', pts]);
+  const bullets = s.r.split(/(?<=[.!?])\s+(?=[A-ZÉÈÀ0-9«])/).map((t) => '<li>' + esc(t) + '</li>').join('');
+  $('sport-rules').innerHTML = '<div class="sr-chips">' + chips.map((c) => '<span class="sr-chip">' + c[0] + ' <b>' + esc(c[1]) + '</b> ' + esc(c[2]) + '</span>').join('') + '</div>' +
+    '<details class="sr-det"><summary>📖 Règles — ' + esc(s.n) + '</summary><ul>' + bullets + '</ul></details>' +
+    '<div class="sr-note">Valeurs proposées — modifiables dans les réglages ci-dessous.</div>';
 }
 function testSound(id) { Live.playKey($(id).value); }
 function playSound(kind) { Live.play(kind, S); }
