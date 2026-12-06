@@ -27,7 +27,7 @@ if (ADMIN_PIN === '1234') {
 
 let state = null;
 let rev = 0;
-const clients = new Set();
+const clients = new Map(); // res -> rôle ('spectator' | 'ecran' | 'admin')
 
 try {
   const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
@@ -73,10 +73,21 @@ function readBody(req, limit = 512 * 1024) {
 }
 
 /* ---------- diffusion ---------- */
-const payload = () => JSON.stringify({ state, rev, now: Date.now() });
+const viewerCount = () => { let n = 0; for (const r of clients.values()) if (r === 'spectator') n++; return n; };
+const payload = () => JSON.stringify({ state, rev, now: Date.now(), viewers: viewerCount() });
 function broadcast() {
   const msg = 'data: ' + payload() + '\n\n';
-  for (const c of clients) c.write(msg);
+  for (const c of clients.keys()) c.write(msg);
+}
+// Nombre de spectateurs : message léger, groupé (évite une rafale quand tout le monde scanne en même temps)
+let viewersTimer = null;
+function scheduleViewers() {
+  if (viewersTimer) return;
+  viewersTimer = setTimeout(() => {
+    viewersTimer = null;
+    const msg = 'event: viewers\ndata: ' + viewerCount() + '\n\n';
+    for (const [c, role] of clients) if (role !== 'spectator') c.write(msg);
+  }, 1500);
 }
 // Re-synchronise l'horloge des clients et garde les connexions ouvertes
 setInterval(() => { if (clients.size) broadcast(); }, 20000).unref();
@@ -136,8 +147,10 @@ const server = http.createServer(async (req, res) => {
       });
       res.write('retry: 2000\n\n');
       res.write('data: ' + payload() + '\n\n');
-      clients.add(res);
-      req.on('close', () => clients.delete(res));
+      const r = url.searchParams.get('role');
+      clients.set(res, r === 'admin' || r === 'ecran' ? r : 'spectator');
+      scheduleViewers();
+      req.on('close', () => { clients.delete(res); scheduleViewers(); });
       return;
     }
 

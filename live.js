@@ -370,13 +370,15 @@
     if (k) playKey(k);
   }
 
-  function connect(onState, onStatus) {
-    const es = new EventSource('/api/stream');
+  function connect(onState, onStatus, role, onViewers) {
+    const es = new EventSource('/api/stream' + (role ? '?role=' + role : ''));
     es.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch (_) { return; }
       syncTime(m.now);
+      if (onViewers && typeof m.viewers === 'number') onViewers(m.viewers);
       onState(m.state, m);
     };
+    if (onViewers) es.addEventListener('viewers', (e) => onViewers(parseInt(e.data, 10) || 0));
     es.onopen = () => onStatus && onStatus(true);
     es.onerror = () => onStatus && onStatus(false);
     return es;
@@ -395,15 +397,11 @@
   const TEMPLATE = `
   <div class="board">
     <div class="b-top"><span class="b-sport"></span><span class="b-period"></span><span class="b-status"></span></div>
-    <div class="b-clock">--:--</div>
+    <div class="b-clock"><span class="b-ct">--:--</span></div>
     <div class="b-teams">
-      <div class="b-team" data-side="h"><img class="b-logo" alt=""><div class="b-name"></div><div class="b-score">0</div><div class="b-tm"></div></div>
+      <div class="b-team" data-side="h"><img class="b-logo" alt=""><div class="b-name"></div><div class="b-score">0</div><div class="b-tm"></div><div class="b-excl"></div></div>
       <div class="b-vs">VS</div>
-      <div class="b-team" data-side="a"><img class="b-logo" alt=""><div class="b-name"></div><div class="b-score">0</div><div class="b-tm"></div></div>
-    </div>
-    <div class="b-lower">
-      <div class="b-panel"><h3>⏱️ EXCLUSIONS</h3><div class="b-excl"></div></div>
-      <div class="b-panel"><h3>📜 HISTORIQUE</h3><div class="b-log"></div></div>
+      <div class="b-team" data-side="a"><img class="b-logo" alt=""><div class="b-name"></div><div class="b-score">0</div><div class="b-tm"></div><div class="b-excl"></div></div>
     </div>
     <div class="b-banner"><div><div class="b-banner-title"></div><div class="b-banner-sub"></div></div></div>
   </div>
@@ -415,12 +413,12 @@
     root.innerHTML = TEMPLATE;
     const q = (s) => root.querySelector(s);
     const el = {
-      sport: q('.b-sport'), period: q('.b-period'), status: q('.b-status'), clock: q('.b-clock'),
-      excl: q('.b-excl'), log: q('.b-log'), banner: q('.b-banner'),
+      sport: q('.b-sport'), period: q('.b-period'), status: q('.b-status'), clock: q('.b-ct'), clockBox: q('.b-clock'),
+      banner: q('.b-banner'),
       bt: q('.b-banner-title'), bs: q('.b-banner-sub'), toasts: q('.toasts'), cel: q('.celebrate'),
       celBig: q('.cel-big'), celSub: q('.cel-sub'),
     };
-    let S = null, lastEvt, exNodes = [], emptyEx = null;
+    let S = null, lastEvt, exNodes = [];
     const prevScore = { h: null, a: null };
 
     function toast(text, color) {
@@ -433,8 +431,11 @@
     }
 
     let celTimer = null;
-    function celebrate(big, sub, color) {
+    function celebrate(big, sub, color, textColor) {
       el.celBig.textContent = big; el.celSub.textContent = sub || '';
+      el.celBig.style.color = textColor || ''; el.celSub.style.color = textColor || '';
+      const n = String(big).length;
+      el.celBig.style.fontSize = n > 16 ? 'clamp(2.2rem, 10vw, 6.5rem)' : n > 9 ? 'clamp(3rem, 14vw, 9rem)' : '';
       el.cel.style.setProperty('--cel', color || 'var(--accent)');
       el.cel.classList.remove('on'); void el.cel.offsetWidth; el.cel.classList.add('on');
       clearTimeout(celTimer); celTimer = setTimeout(() => el.cel.classList.remove('on'), 2700);
@@ -488,54 +489,24 @@
         }
       });
 
-      // exclusions (le décompte est mis à jour par tick())
-      el.excl.textContent = '';
+      // exclusions sous chaque équipe (le décompte est mis à jour par tick())
       exNodes = [];
-      (state.exclusions || []).forEach((ex) => {
-        const t = state.teams[ex.side];
-        const c = document.createElement('div');
-        c.className = 'ex-card';
-        c.style.borderLeftColor = t.color;
-        const p = document.createElement('div');
-        p.className = 'ex-player';
-        p.textContent = ex.player + ' · ' + t.name;
-        const tm = document.createElement('div');
-        tm.className = 'ex-time';
-        c.append(p, tm);
-        el.excl.appendChild(c);
-        exNodes.push({ ex, card: c, time: tm });
+      ['h', 'a'].forEach((side) => {
+        const box = q(`.b-team[data-side="${side}"] .b-excl`);
+        box.textContent = '';
+        (state.exclusions || []).filter((ex) => ex.side === side).forEach((ex) => {
+          const c = document.createElement('div');
+          c.className = 'ex-card';
+          const p = document.createElement('div');
+          p.className = 'ex-player';
+          p.textContent = ex.player;
+          const tm = document.createElement('div');
+          tm.className = 'ex-time';
+          c.append(p, tm);
+          box.appendChild(c);
+          exNodes.push({ ex, card: c, time: tm });
+        });
       });
-      emptyEx = document.createElement('div');
-      emptyEx.className = 'empty';
-      emptyEx.textContent = 'Aucune exclusion';
-      el.excl.appendChild(emptyEx);
-
-      // historique
-      el.log.textContent = '';
-      (state.log || []).slice(-(opts.logCount || 15)).reverse().forEach((e) => {
-        const t = state.teams[e.side];
-        const row = document.createElement('div');
-        row.className = 'log-row';
-        row.style.borderLeftColor = t.color;
-        const head = document.createElement('div');
-        const time = document.createElement('span');
-        time.className = 'log-time';
-        time.textContent = '[' + e.time + '] ';
-        const lbl = document.createElement('b');
-        lbl.textContent = e.label;
-        head.append(time, lbl);
-        const pl = document.createElement('div');
-        pl.style.color = t.color;
-        pl.textContent = e.player;
-        row.append(head, pl);
-        el.log.appendChild(row);
-      });
-      if (!state.log || !state.log.length) {
-        const d = document.createElement('div');
-        d.className = 'empty';
-        d.textContent = 'Aucun évènement';
-        el.log.appendChild(d);
-      }
 
       // évènement (toast + son éventuel sur l'écran de projection)
       const evId = state.evt ? state.evt.id : null;
@@ -544,7 +515,7 @@
       } else if (evId !== null && evId !== lastEvt) {
         lastEvt = evId;
         if (state.evt.fx) FX.play(state.evt.fx);
-        if (state.evt.big) celebrate(state.evt.big, state.evt.sub, state.evt.color);
+        if (state.evt.big) celebrate(state.evt.big, state.evt.sub, state.evt.color, /^#[0-9a-fA-F]{6}$/.test(state.evt.textColor || '') ? state.evt.textColor : '');
         else if (state.evt.text) toast(state.evt.text, state.evt.color);
         if (opts.vibrate && state.evt.kind === 'goal' && navigator.vibrate) navigator.vibrate([120, 60, 120]);
         if (opts.sound && opts.sound()) { if (state.evt.sound) playKey(state.evt.sound); else play(state.evt.kind, state); }
@@ -557,23 +528,21 @@
       const t = now();
       if (S.timeout && S.timeout.active) {
         el.clock.textContent = 'TM ' + fmt((S.timeout.endsAt - t) / 1000);
-        el.clock.classList.add('tm');
+        el.clockBox.classList.add('tm');
         el.status.textContent = '🛑 TEMPS MORT · ' + S.teams[S.timeout.side].name;
       } else {
-        el.clock.classList.remove('tm');
+        el.clockBox.classList.remove('tm');
         el.clock.textContent = S.periodDur === 0 ? '--:--' : fmt(clockInfo(S, t).rem);
         el.status.textContent = S.periodDur === 0 ? '' : (S.clock.running ? '▶ EN COURS' : '⏸ PAUSE');
       }
       const el_ = clockInfo(S, t).el;
-      let visible = 0;
       exNodes.forEach((n) => {
         const left = n.ex.dur - (el_ - n.ex.startElapsed);
         if (left <= 0) { n.card.style.display = 'none'; return; }
         n.card.style.display = '';
-        visible++;
+        n.card.classList.toggle('urgent', left <= 10);
         n.time.textContent = fmt(left);
       });
-      if (emptyEx) emptyEx.style.display = visible ? 'none' : '';
     }
 
     return { render, tick, toast };

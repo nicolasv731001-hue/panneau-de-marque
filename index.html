@@ -16,12 +16,13 @@
 <div class="conn" id="conn"><i></i><span>Connexion…</span></div>
 <script src="/live.js"></script>
 <script>
-  const board = Live.mountBoard(document.getElementById('board'), { logCount: 15, vibrate: true });
+  const board = Live.mountBoard(document.getElementById('board'), { vibrate: true });
   board.render(null);
   const conn = document.getElementById('conn');
   Live.connect(
     (state) => board.render(state),
-    (ok) => { conn.classList.toggle('ok', ok); conn.lastChild.textContent = ok ? 'En direct' : 'Reconnexion…'; }
+    (ok) => { conn.classList.toggle('ok', ok); conn.lastChild.textContent = ok ? 'En direct' : 'Reconnexion…'; },
+    'spectator'
   );
   setInterval(board.tick, 250);
 </script>

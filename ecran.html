@@ -19,6 +19,7 @@
     <div id="qr"></div>
     <div class="e-scan">Scannez le QR code</div>
     <div class="e-url" id="url"></div>
+    <div class="e-viewers">👥 <b id="vcount">0</b> en direct</div>
   </aside>
 </div>
 <div class="e-btns">
@@ -28,14 +29,20 @@
 <script src="/live.js"></script>
 <script>
   let soundOn = false;
-  const board = Live.mountBoard(document.getElementById('board'), { logCount: 6, sound: () => soundOn });
+  const board = Live.mountBoard(document.getElementById('board'), { sound: () => soundOn });
   board.render(null);
-  Live.connect((state) => board.render(state));
+  Live.connect((state) => board.render(state), null, 'ecran', (n) => { document.getElementById('vcount').textContent = n; });
   setInterval(board.tick, 250);
 
   const publicUrl = location.origin + '/';
-  Live.qr(document.getElementById('qr'), publicUrl, 260);
   document.getElementById('url').textContent = publicUrl.replace(/^https?:\/\//, '');
+  function drawQR() {
+    const side = document.querySelector('.e-side');
+    const s = Math.max(90, Math.min(280, Math.floor(Math.min(side.clientWidth - 48, innerHeight * 0.45))));
+    Live.qr(document.getElementById('qr'), publicUrl, s);
+  }
+  drawQR();
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawQR, 250); });
 
   document.getElementById('snd').onclick = (e) => {
     soundOn = !soundOn;

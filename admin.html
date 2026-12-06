@@ -47,30 +47,59 @@ label { font-size:.8rem; color:var(--muted); }
 .theme-chip span { background:rgba(0,0,0,.6); border-radius:7px; padding:2px 7px; }
 .theme-chip.on { border-color:var(--text); box-shadow:0 0 0 2px var(--accent); }
 
-#match-screen { display:none; height:100vh; width:100vw; grid-template-columns:290px 1fr 290px; grid-template-rows:64px 1fr; grid-template-areas:"header header header" "left main right"; }
-header { grid-area:header; background:var(--surface2); display:flex; justify-content:space-between; align-items:center; padding:0 18px; border-bottom:1px solid var(--border); gap:10px; backdrop-filter:blur(8px); }
-header button { border:none; color:#fff; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer; font-family:inherit; }
+#match-screen { display:none; height:100dvh; width:100vw; grid-template-rows:56px minmax(0,1fr); grid-template-columns:minmax(0,1fr); }
+header { background:var(--surface2); display:flex; justify-content:space-between; align-items:center; padding:0 14px; border-bottom:1px solid var(--border); gap:10px; backdrop-filter:blur(8px); }
+header button { border:none; color:#fff; padding:9px 12px; border-radius:12px; font-weight:700; cursor:pointer; font-family:inherit; }
 .hgrp { display:flex; gap:8px; align-items:center; }
 #conn-dot { width:12px; height:12px; border-radius:50%; background:var(--danger); display:inline-block; }
 #conn-dot.ok { background:var(--ok); }
-.sidebar-left, .sidebar-right { grid-area:left; background:var(--surface); padding:15px; border-right:1px solid var(--border); overflow-y:auto; }
-.sidebar-right { grid-area:right; border-right:none; border-left:1px solid var(--border); }
-.main-content { grid-area:main; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:12px; overflow-y:auto; }
-.timer { font-family:var(--font-num); font-variant-numeric:tabular-nums; font-size:8.5rem; color:var(--clock); font-weight:700; line-height:1; text-shadow:0 0 34px color-mix(in srgb, var(--clock) 40%, transparent); }
-.score-num { font-family:var(--font-num); font-weight:800; font-variant-numeric:tabular-nums; font-size:11rem; line-height:.9; margin:5px 0; color:var(--score); }
-.score-display { display:flex; width:100%; justify-content:space-around; align-items:flex-start; height:100%; gap:10px; }
-.team-block { flex:1; text-align:center; display:flex; flex-direction:column; height:100%; padding:14px 10px; background:var(--surface); border:1px solid var(--border); border-radius:26px; }
-.team-block h2 { font-family:var(--font-num); text-transform:uppercase; letter-spacing:1.5px; }
-.score-buttons-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(60px,1fr)); gap:6px; width:100%; margin-bottom:10px; }
-.btn-goal { padding:12px 5px; font-size:1rem; font-weight:800; cursor:pointer; border-radius:14px; border:none; color:#fff; background:var(--ok); width:100%; transition:.1s; font-family:inherit; }
-.btn-goal:active { transform:scale(.95); }
-.btn-action { background:var(--btn); color:var(--text); border:1px solid var(--border); padding:11px; border-radius:14px; width:100%; margin-top:6px; cursor:pointer; font-size:.9rem; font-weight:700; font-family:inherit; }
-.bottom-controls { margin-top:auto; width:100%; }
+.vpill { background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:6px 14px; font-weight:700; }
+.vpill b { color:var(--clock); font-family:var(--font-num); font-size:1.2rem; }
+
+.console { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,31%) minmax(0,1fr); gap:10px; padding:10px; min-height:0; }
+.team-panel { --team:var(--accent); display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; background:var(--surface); border:1px solid var(--border); border-top:6px solid var(--team); border-radius:22px; padding:10px 12px; }
+.tp-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.tp-name { font-family:var(--font-num); font-weight:700; text-transform:uppercase; letter-spacing:1px; font-size:clamp(1.3rem,3.4dvh,2.2rem); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--team); }
+.tp-score { font-family:var(--font-num); font-weight:800; font-variant-numeric:tabular-nums; font-size:clamp(3.2rem,12dvh,7.5rem); line-height:.9; color:var(--score); }
+.tp-btns { display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); gap:6px; }
+.tp-btns.small { grid-template-columns:repeat(auto-fit,minmax(54px,1fr)); }
+.btn-goal { padding:clamp(10px,2.6dvh,20px) 4px; font-size:clamp(.9rem,2.3dvh,1.25rem); font-weight:800; cursor:pointer; border-radius:14px; border:none; color:#fff; background:var(--ok); width:100%; transition:.1s; font-family:inherit; }
+.btn-goal:active, .btn-card:active { transform:scale(.95); }
+.btn-card { padding:clamp(7px,1.6dvh,12px) 4px; font-size:clamp(.8rem,1.9dvh,1.05rem); font-weight:700; cursor:pointer; border-radius:12px; border:1px solid var(--border); color:var(--text); background:var(--btn); font-family:inherit; }
+.btn-action { background:var(--btn); color:var(--text); border:1px solid var(--border); padding:9px 12px; border-radius:12px; cursor:pointer; font-size:.9rem; font-weight:700; font-family:inherit; }
+.tp-tm { display:flex; align-items:center; gap:10px; }
+.tp-tm .btn-action { flex:1; }
+.tmdots { display:flex; gap:6px; }
 .tm-dot { width:14px; height:14px; border-radius:50%; border:2px solid var(--border); background:transparent; }
 .tm-dot.active { background:var(--clock); border-color:var(--clock); box-shadow:0 0 10px var(--clock); }
-.exclusion-card { background:var(--surface2); border-radius:12px; padding:12px; margin-bottom:10px; border-left:5px solid var(--danger); }
-.ex-player { font-weight:700; font-size:.9rem; margin-bottom:4px; }
-.ex-time { font-family:var(--font-num); font-size:2rem; line-height:1.1; color:var(--clock); font-weight:700; letter-spacing:2px; }
+.tp-excl { display:flex; flex-direction:column; gap:5px; }
+.tp-excl:empty { display:none; }
+.ex-row { display:flex; align-items:center; gap:8px; background:var(--surface2); border-left:5px solid var(--danger); border-radius:10px; padding:5px 8px 5px 10px; }
+.ex-n { font-weight:700; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ex-t { margin-left:auto; font-family:var(--font-num); font-variant-numeric:tabular-nums; font-size:1.6rem; line-height:1; color:var(--clock); font-weight:700; letter-spacing:1px; }
+.ex-row.urgent .ex-t { color:var(--danger); }
+.ex-row button { border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:1rem; padding:2px 6px; }
+.tp-roster-title { font-size:.72rem; color:var(--muted); font-weight:700; letter-spacing:.5px; }
+.tp-roster-title b { color:var(--text); }
+.tp-roster { flex:1; min-height:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); grid-auto-rows:min-content; gap:6px; overflow-y:auto; align-content:start; scrollbar-width:thin; }
+.tp-roster button { padding:9px 4px; background:var(--btn); color:var(--text); border:2px solid transparent; border-radius:10px; font-size:.85rem; font-weight:600; cursor:pointer; font-family:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tp-roster button.on { border-color:var(--team); background:color-mix(in srgb, var(--team) 35%, var(--btn)); box-shadow:0 0 0 2px var(--team); font-weight:800; }
+
+.center-panel { display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:10px 12px; text-align:center; }
+.timer { font-family:var(--font-num); font-variant-numeric:tabular-nums; font-size:clamp(3.4rem,15dvh,8rem); color:var(--clock); font-weight:700; line-height:1; text-shadow:0 0 34px color-mix(in srgb, var(--clock) 40%, transparent); }
+.cp-row { display:flex; gap:8px; }
+.big-start { flex:1.4; padding:clamp(12px,2.6dvh,20px); border-radius:16px; border:none; background:var(--accent); color:#fff; font-weight:800; font-size:clamp(1rem,2.6dvh,1.4rem); cursor:pointer; font-family:inherit; }
+.btn-next { flex:1; padding:10px; border-radius:16px; border:1px solid var(--border); background:var(--btn); color:var(--text); font-weight:700; cursor:pointer; font-family:inherit; font-size:.85rem; }
+.viewers-big { display:flex; justify-content:space-between; align-items:center; background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:8px 14px; cursor:pointer; font-weight:700; }
+.viewers-big b { font-family:var(--font-num); font-size:1.7rem; color:var(--clock); }
+.viewers-big em { font-style:normal; font-size:.78rem; color:var(--accent); }
+.cp-title { margin:4px 0 0; text-align:left; }
+.fxq { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.fxq .fx-btn { padding:6px 2px; font-size:.65rem; }
+.fxq .fx-btn b { font-size:1.35rem; }
+.center-panel .chips { margin-top:0; }
+.cp-hist { flex:1; min-height:0; overflow:hidden; text-align:left; }
+.log-line { padding:6px 10px; border-left:4px solid var(--border); background:var(--surface2); margin-bottom:4px; border-radius:8px; font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 #toast-container { position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:100001; display:flex; flex-direction:column; gap:10px; pointer-events:none; }
 .toast { background:var(--toast); color:var(--text); padding:14px 28px; border-radius:22px; border:2px solid var(--accent); box-shadow:var(--shadow); font-weight:700; text-align:center; font-size:1.05rem; min-width:260px; white-space:pre-line; animation:toastIn .4s ease-out, toastOut .4s ease-in 2.6s forwards; }
@@ -92,12 +121,17 @@ header button { border:none; color:#fff; padding:10px 14px; border-radius:12px; 
 .fx-btn:hover { background:var(--accent); color:#fff; }
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .chips button { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:7px 14px; cursor:pointer; font-weight:700; font-size:.8rem; font-family:inherit; }
+.msg-colors { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.msg-colors input[type=color] { width:44px; height:34px; padding:2px; border-radius:8px; }
+.swatches { display:flex; gap:6px; }
+.swatches button { width:26px; height:26px; border-radius:50%; border:2px solid var(--border); cursor:pointer; padding:0; }
+.chip-title { margin:12px 0 2px; font-size:.7rem; font-weight:800; letter-spacing:1.2px; color:var(--muted); }
 .chips button:hover { background:var(--accent); color:#fff; }
 
 @media (max-width:1000px) {
-  #match-screen { grid-template-columns:1fr; grid-template-rows:64px 1fr 150px 150px; grid-template-areas:"header" "main" "left" "right"; }
-  .sidebar-right { border-left:none; border-top:1px solid var(--border); }
-  .timer { font-size:5rem; } .score-num { font-size:6rem; }
+  .console { grid-template-columns:1fr; overflow-y:auto; }
+  .center-panel { order:-1; }
+  .tp-roster { max-height:220px; }
   .config-main-grid { grid-template-columns:1fr; }
   header { padding:0 8px; } header button { padding:8px 9px; }
 }
@@ -222,64 +256,47 @@ header button { border:none; color:#fff; padding:10px 14px; border-radius:12px; 
 <div id="match-screen">
   <header>
     <div class="hgrp">
-      <button onclick="backToConfig()" style="background:#444;">⚙️</button>
-      <button onclick="undoLastEvent()" style="background:var(--danger);">↩ ANNULER</button>
+      <button onclick="backToConfig()" style="background:var(--btn);color:var(--text)" title="Réglages">⚙️</button>
+      <button onclick="undoLastEvent()" style="background:var(--danger);" title="Annuler la dernière action">↩ ANNULER</button>
     </div>
     <div class="hgrp">
-      <div id="match-title" style="font-weight:bold;color:#888;">SPORT</div>
+      <div id="match-title" style="font-weight:800;color:var(--muted);">SPORT</div>
       <div id="period-dots" style="display:flex;gap:8px;"></div>
     </div>
     <div class="hgrp">
+      <span class="vpill" title="Spectateurs connectés (QR code)">👥 <b id="viewers">0</b></span>
       <span id="conn-dot" title="Connexion au serveur"></span>
-      <button onclick="openFx()" style="background:linear-gradient(135deg,#ff2bd6,#ff8a2b);" title="Envoyer une animation à tout le monde">🎁</button>
+      <button onclick="cycleTheme()" style="background:var(--btn);color:var(--text)" title="Changer de thème">🎨</button>
       <button onclick="openScreen()" style="background:var(--accent);" title="Ouvrir l'écran de projection">📺</button>
       <button onclick="showQR()" style="background:#6f42c1;" title="Afficher le QR code">📱</button>
-      <button onclick="generatePDF()" style="background:var(--success);">📄 PDF</button>
+      <button onclick="generatePDF()" style="background:var(--success);">📄</button>
       <button onclick="powerOff()" style="background:#7a1f1f;" title="Éteindre le panneau">⏻</button>
     </div>
   </header>
 
-  <div class="sidebar-left">
-    <h3 style="border-bottom:1px solid #333;padding-bottom:10px;">📜 HISTORIQUE</h3>
-    <div id="event-log"></div>
-  </div>
+  <div class="console">
+    <section class="team-panel" id="panel-h"></section>
 
-  <div class="main-content">
-    <div style="text-align:center;">
+    <section class="center-panel">
       <div class="timer" id="timer-display">00:00</div>
-      <button id="start-btn" onclick="toggleTimer()" style="padding:12px 50px;border-radius:30px;border:none;background:var(--accent);color:white;font-weight:bold;font-size:1.2rem;cursor:pointer;margin-top:10px;">DÉMARRER</button>
-    </div>
-
-    <div class="score-display">
-      <div class="team-block">
-        <h2 id="disp-name-h" style="font-size:1.8rem;margin:0;"></h2>
-        <div id="score-h" class="score-num">0</div>
-        <div class="score-buttons-container" id="btns-score-h"></div>
-        <div class="bottom-controls">
-          <button class="btn-action" onclick="openActionPop('h')">🟨 🟥 ⏱️ SANCTIONS</button>
-          <div id="tm-dots-h" style="display:flex;gap:6px;justify-content:center;margin:15px 0;"></div>
-          <button class="btn-action" onclick="startTimeout('h')" style="background:#444;border-color:#555;">TEMPS MORT</button>
-        </div>
+      <div class="cp-row">
+        <button id="start-btn" class="big-start" onclick="toggleTimer()">DÉMARRER</button>
+        <button class="btn-next" onclick="nextPeriod()">PÉRIODE SUIVANTE ⏭️</button>
       </div>
-      <div style="font-size:2.5rem;font-weight:bold;opacity:.1;padding-top:50px;">VS</div>
-      <div class="team-block">
-        <h2 id="disp-name-a" style="font-size:1.8rem;margin:0;"></h2>
-        <div id="score-a" class="score-num">0</div>
-        <div class="score-buttons-container" id="btns-score-a"></div>
-        <div class="bottom-controls">
-          <button class="btn-action" onclick="openActionPop('a')">🟨 🟥 ⏱️ SANCTIONS</button>
-          <div id="tm-dots-a" style="display:flex;gap:6px;justify-content:center;margin:15px 0;"></div>
-          <button class="btn-action" onclick="startTimeout('a')" style="background:#444;border-color:#555;">TEMPS MORT</button>
-        </div>
+
+      <div class="viewers-big" onclick="announceViewers()" title="Cliquer pour annoncer le nombre de spectateurs à l'écran">
+        <span>👥 <b id="viewers-big">0</b> en direct</span><em>📣 Annoncer</em>
       </div>
-    </div>
 
-    <button onclick="nextPeriod()" style="background:none;border:1px solid #444;color:#888;padding:10px 25px;border-radius:20px;cursor:pointer;font-weight:bold;margin-top:10px;">PÉRIODE SUIVANTE ⏭️</button>
-  </div>
+      <h3 class="cp-title">🎁 ANIMATIONS</h3>
+      <div class="fxq" id="fx-quick"></div>
+      <div class="chips" id="msg-quick"></div>
 
-  <div class="sidebar-right">
-    <h3 style="border-bottom:1px solid #333;padding-bottom:10px;color:var(--danger);">⏱️ PRISON / EXCLUSIONS</h3>
-    <div id="prison-log"></div>
+      <h3 class="cp-title">📜 HISTORIQUE</h3>
+      <div id="event-log" class="cp-hist"></div>
+    </section>
+
+    <section class="team-panel" id="panel-a"></section>
   </div>
 </div>
 
@@ -302,7 +319,12 @@ header button { border:none; color:#fff; padding:10px 14px; border-radius:12px; 
       <input id="fx-msg" placeholder="Votre message (ex : BRAVO !)" maxlength="40" onkeydown="if(event.key==='Enter')sendMsg($('fx-msg').value)">
       <button class="btn" style="background:var(--accent);width:auto;white-space:nowrap" onclick="sendMsg($('fx-msg').value)">Envoyer</button>
     </div>
-    <div class="chips" id="fx-chips"></div>
+    <div class="msg-colors">
+      <label>Couleur du texte</label><input type="color" id="fx-tcolor" value="#ffffff" onchange="saveMsgColors()">
+      <div class="swatches" id="fx-swatches"></div>
+      <label>Halo / fond</label><input type="color" id="fx-bcolor" value="#5aa9ff" onchange="saveMsgColors()">
+    </div>
+    <div id="fx-chips"></div>
     <div id="fx-lib"></div>
     <div class="fx-cat">🎨 THÈME</div>
     <div class="theme-grid" id="theme-grid2"></div>
@@ -435,8 +457,8 @@ async function boot() {
   if (booted) return; booted = true;
   const r = await fetch('/api/state'); const m = await r.json();
   Live.syncTime(m.now);
-  Live.connect(() => {}, setConn);        // pour garder l'horloge calée sur le serveur
-  initPublicLink();
+  Live.connect(() => {}, setConn, 'admin', setViewers);   // horloge calée + nombre de spectateurs
+  initPublicLink(); loadMsgColors();
   if (m.state) { S = m.state; fillConfig(S); }
   if (S && S.active) showMatch(); else showConfig();
   setInterval(tick, 250);
@@ -492,11 +514,31 @@ function setTheme(k) {
   if (S) { S.theme = k; if (S.active) commit(); }
 }
 
-const MSGS = ['BRAVO !', 'ALLEZ !', 'MERCI !', 'SILENCE !', 'ON LÂCHE RIEN !', 'MI-TEMPS', 'FIN DU MATCH', 'BIENVENUE !'];
+const MSG_GROUPS = [
+  ['Encouragements', ['BRAVO !', 'ALLEZ !', 'ON LÂCHE RIEN !', 'BELLE ACTION !', 'MAGNIFIQUE !', 'QUEL BUT !', 'INCROYABLE !', 'CONTINUEZ !', 'ENCORE ! ENCORE !', 'TOUS ENSEMBLE !']],
+  ['Match', ['COUP D\'ENVOI', 'MI-TEMPS', 'REPRISE DU JEU', 'TEMPS MORT', 'DERNIÈRE MINUTE !', 'PROLONGATIONS', 'TIRS AU BUT', 'FIN DU MATCH', 'VICTOIRE !', 'MATCH NUL']],
+  ['Ambiance', ['FAITES DU BRUIT !', 'SILENCE !', 'LEVEZ-VOUS !', 'ON CHANTE !', 'LA OLA !', 'TOUS DEBOUT !', 'PHOTO DE GROUPE !', 'SMILE ! 📸']],
+  ['Accueil & remerciements', ['BIENVENUE !', 'MERCI À TOUS !', 'MERCI AUX BÉNÉVOLES', 'MERCI AUX SPONSORS', 'BONNE SOIRÉE !', 'À BIENTÔT !', 'BUVETTE OUVERTE 🍺', 'PAUSE 10 MIN']],
+  ['Fun', ['MVP DU MATCH 🏆', 'ÉNORME ! 🔥', 'CHAUD DEVANT ! 🔥', 'OUPS ! 😅', 'ARBITRE ! 🤨', 'ON Y CROIT ! 💪', 'GG ! 🎮', 'PIZZA ! 🍕']]
+];
+const SWATCHES = ['#ffffff', '#ffd23f', '#ff4d5e', '#2ecc71', '#4fd8ff', '#a66bff', '#ff8a2b', '#111111'];
+function loadMsgColors() {
+  try { const c = JSON.parse(localStorage.getItem('msgColors') || '{}'); if (c.t) $('fx-tcolor').value = c.t; if (c.b) $('fx-bcolor').value = c.b; } catch (e) {}
+}
+function saveMsgColors() { try { localStorage.setItem('msgColors', JSON.stringify({ t: $('fx-tcolor').value, b: $('fx-bcolor').value })); } catch (e) {} }
+
 function openFx() {
   if (!S || !S.active) { showToast("Lancez d'abord le match"); return; }
+  loadMsgColors();
+  const sw = $('fx-swatches'); sw.innerHTML = '';
+  SWATCHES.forEach((c) => { const b = document.createElement('button'); b.style.background = c; b.title = c; b.onclick = () => { $('fx-tcolor').value = c; saveMsgColors(); }; sw.appendChild(b); });
   const chips = $('fx-chips'); chips.innerHTML = '';
-  MSGS.forEach((m) => { const b = document.createElement('button'); b.textContent = m; b.onclick = () => sendMsg(m); chips.appendChild(b); });
+  MSG_GROUPS.forEach(([title, list]) => {
+    const t = document.createElement('div'); t.className = 'chip-title'; t.textContent = title.toUpperCase(); chips.appendChild(t);
+    const row = document.createElement('div'); row.className = 'chips';
+    list.forEach((m) => { const b = document.createElement('button'); b.textContent = m; b.onclick = () => sendMsg(m); row.appendChild(b); });
+    chips.appendChild(row);
+  });
   const lib = $('fx-lib'); lib.innerHTML = '';
   Live.fx.catalog().forEach((g) => {
     const t = document.createElement('div'); t.className = 'fx-cat'; t.textContent = g.cat.toUpperCase(); lib.appendChild(t);
@@ -521,7 +563,7 @@ function sendFx(it) {
 function sendMsg(text) {
   text = String(text || '').trim().slice(0, 40); if (!text) return;
   closeFx(); $('fx-msg').value = '';
-  commit('msg', text, '', { big: text, sub: '' });
+  commit('msg', text, $('fx-bcolor').value, { big: text, sub: '', textColor: $('fx-tcolor').value });
 }
 
 function applyPreset() {
@@ -593,6 +635,7 @@ function showConfig() {
   $('config-screen').style.display = 'block';
 }
 function showMatch() {
+  sel.h = sel.a = -1;
   $('config-screen').style.display = 'none';
   $('match-screen').style.display = 'grid';
   buildScoreButtons();
@@ -604,25 +647,94 @@ function backToConfig() {
 }
 
 /* ---------------- affichage console ---------------- */
+const sel = { h: -1, a: -1 };      // joueur sélectionné par équipe
+
+function panelHTML(side) {
+  return `<div class="tp-head"><div class="tp-name" id="disp-name-${side}"></div><div class="tp-score" id="score-${side}">0</div></div>
+    <div class="tp-btns" id="btns-score-${side}"></div>
+    <div class="tp-btns small" id="btns-card-${side}"></div>
+    <div class="tp-tm"><button class="btn-action" onclick="startTimeout('${side}')">⏸ TEMPS MORT</button><div class="tmdots" id="tm-dots-${side}"></div></div>
+    <div class="tp-excl" id="excl-${side}"></div>
+    <div class="tp-roster-title">JOUEUR : <b id="selname-${side}">choisissez-en un, puis l'action</b></div>
+    <div class="tp-roster" id="roster-${side}"></div>`;
+}
+function initPanels() { $('panel-h').innerHTML = panelHTML('h'); $('panel-a').innerHTML = panelHTML('a'); initQuick(); }
+
+const FAV_FX = ['confettis_canon', 'feu_artifice', 'applaudir', 'coeurs', 'flammes', 'trophees', 'ballons', 'grand_final'];
+const QUICK_MSG = ['BRAVO !', 'ALLEZ !', 'MERCI !', 'SILENCE !', 'FAITES DU BRUIT !', 'MI-TEMPS'];
+function initQuick() {
+  const q = $('fx-quick'); q.innerHTML = '';
+  FAV_FX.forEach((k) => {
+    const e = Live.fx.list[k]; if (!e) return;
+    const b = document.createElement('button'); b.className = 'fx-btn'; b.title = e.label;
+    b.innerHTML = '<b>' + e.icon + '</b>' + esc(e.label);
+    b.onclick = () => sendFx({ key: k, sound: e.sound });
+    q.appendChild(b);
+  });
+  const m = $('msg-quick'); m.innerHTML = '';
+  QUICK_MSG.forEach((t) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => sendMsg(t); m.appendChild(b); });
+  const more = document.createElement('button'); more.textContent = '🎁 Tout voir…'; more.style.fontWeight = '800'; more.onclick = openFx; m.appendChild(more);
+}
+
 function buildScoreButtons() {
   const sp = SPORTS[S.sport] || SPORTS.handball;
   ['h', 'a'].forEach((side) => {
     const div = $('btns-score-' + side); div.innerHTML = '';
     sp.pts.forEach((p) => {
-      const b = document.createElement('button'); b.className = 'btn-goal'; b.textContent = p.l;
-      b.onclick = () => openPlayerPop(side, 'SCORE', p.v, p.l); div.appendChild(b);
+      const b = document.createElement('button'); b.className = 'btn-goal'; b.textContent = '+ ' + p.l;
+      b.onclick = () => act(side, 'SCORE', p.v, p.l); div.appendChild(b);
     });
+    const cd = $('btns-card-' + side); cd.innerHTML = '';
+    const cards = [];
+    if (S.cards.yellow) cards.push({ t: '🟨', type: 'C_J', l: '🟨 JAUNE' });
+    if (S.cards.red) cards.push({ t: '🟥', type: 'C_R', l: '🟥 ROUGE' });
+    if (S.cards.blue) cards.push({ t: '🟦', type: 'C_B', l: '🟦 BLEU' });
+    if (S.cards.white) cards.push({ t: '⬜', type: 'C_W', l: '⬜ BLANC' });
+    if (S.cards.prison) cards.push({ t: '⏱️ Excl.', type: 'EXCL', l: '⏱️ EXCLUSION' });
+    cards.forEach((c) => { const b = document.createElement('button'); b.className = 'btn-card'; b.textContent = c.t; b.title = c.l; b.onclick = () => act(side, c.type, 0, c.l); cd.appendChild(b); });
   });
 }
+
+/* action : si un joueur est sélectionné => 1 clic ; sinon on demande le joueur */
+function act(side, type, val, lbl) {
+  const i = sel[side], p = S.teams[side].players[i];
+  if (i >= 0 && p) { sel[side] = -1; record(side, p, type, val, lbl); }
+  else openPlayerPop(side, type, val, lbl);
+}
+
+function renderRoster(side) {
+  const box = $('roster-' + side); box.innerHTML = '';
+  const list = S.teams[side].players;
+  list.forEach((p, i) => {
+    const b = document.createElement('button'); b.textContent = p; b.title = p;
+    if (i === sel[side]) b.className = 'on';
+    b.onclick = () => { sel[side] = sel[side] === i ? -1 : i; renderRoster(side); };
+    box.appendChild(b);
+  });
+  const n = sel[side] >= 0 && list[sel[side]] ? list[sel[side]] : null;
+  $('selname-' + side).textContent = n || "choisissez-en un, puis l'action";
+}
+function renderExcl(side) {
+  const c = $('excl-' + side); c.innerHTML = '';
+  S.exclusions.filter((e) => e.side === side).forEach((ex) => {
+    const d = document.createElement('div'); d.className = 'ex-row'; d.dataset.id = ex.id;
+    d.innerHTML = '<span class="ex-n">' + esc(ex.player) + '</span><span class="ex-t"></span><button title="Annuler cette exclusion" onclick="removeExcl(\'' + ex.id + '\')">✕</button>';
+    c.appendChild(d);
+  });
+}
+function removeExcl(id) { S.exclusions = S.exclusions.filter((e) => e.id !== id); commit(); }
 
 function render() {
   if (!S) return;
   $('match-title').textContent = S.sportLabel;
   ['h', 'a'].forEach((side) => {
-    const n = $('disp-name-' + side); n.textContent = S.teams[side].name; n.style.color = S.teams[side].color;
+    const t = S.teams[side];
+    $('panel-' + side).style.setProperty('--team', t.color);
+    $('disp-name-' + side).textContent = t.name;
     $('score-' + side).textContent = S.score[side];
     const c = $('tm-dots-' + side); c.innerHTML = '';
     for (let i = 1; i <= S.tm.total; i++) { const d = document.createElement('div'); d.className = i <= S.tm[side] ? 'tm-dot active' : 'tm-dot'; c.appendChild(d); }
+    renderRoster(side); renderExcl(side);
   });
   const pd = $('period-dots'); pd.innerHTML = '';
   for (let i = 1; i <= S.periodCount; i++) { const d = document.createElement('div'); d.className = i <= S.period ? 'tm-dot active' : 'tm-dot'; pd.appendChild(d); }
@@ -630,10 +742,9 @@ function render() {
   $('start-btn').style.opacity = S.periodDur === 0 ? .4 : 1;
 
   const log = $('event-log'); log.innerHTML = '';
-  S.log.slice().reverse().forEach((e) => {
+  S.log.slice(-6).reverse().forEach((e) => {
     const col = S.teams[e.side].color;
-    log.innerHTML += `<div style="padding:10px;border-left:4px solid ${esc(col)};background:var(--surface2);margin-bottom:5px;border-radius:10px;font-size:.85rem;">
-      <span style="color:#888;">[${esc(e.time)}]</span> <b>${esc(e.label)}</b><br><span style="color:${esc(col)};">${esc(e.player)}</span></div>`;
+    log.innerHTML += '<div class="log-line" style="border-left-color:' + esc(col) + '"><span style="color:var(--muted)">[' + esc(e.time) + ']</span> <b>' + esc(e.label) + '</b> · <span style="color:' + esc(col) + '">' + esc(e.player) + '</span></div>';
   });
   paintClock();
 }
@@ -643,22 +754,34 @@ function paintClock() {
   if (S.timeout.active) {
     d.textContent = 'TM ' + Live.fmt((S.timeout.endsAt - Live.now()) / 1000);
     d.style.color = 'var(--danger)';
-    $('start-btn').textContent = 'ARRÊTER TM';
+    $('start-btn').textContent = 'ARRÊTER LE TEMPS MORT';
   } else {
     d.textContent = S.periodDur === 0 ? '--:--' : Live.fmt(Live.clockInfo(S).rem);
-    d.style.color = 'var(--warning)';
+    d.style.color = 'var(--clock)';
     const fresh = !S.clock.running && S.clock.elapsed === 0 && !S.log.length;
-    $('start-btn').textContent = S.clock.running ? 'PAUSE' : (fresh ? 'DÉMARRER' : 'REPRENDRE');
+    $('start-btn').textContent = S.clock.running ? '⏸ PAUSE' : (fresh ? '▶ DÉMARRER' : '▶ REPRENDRE');
   }
   const el = Live.clockInfo(S).el;
-  let html = '';
-  S.exclusions.forEach((ex) => {
+  document.querySelectorAll('.ex-row').forEach((r) => {
+    const ex = S.exclusions.find((e) => e.id === r.dataset.id); if (!ex) return;
     const left = ex.dur - (el - ex.startElapsed);
-    if (left <= 0) return;
-    const m = Math.floor(Math.ceil(left) / 60), s = Math.ceil(left) % 60;
-    html += `<div class="exclusion-card" style="border-left-color:${esc(S.teams[ex.side].color)}"><div class="ex-player">${esc(ex.player)}</div><div class="ex-time">${m}:${String(s).padStart(2, '0')}</div></div>`;
+    r.style.display = left <= 0 ? 'none' : '';
+    r.classList.toggle('urgent', left <= 10);
+    r.querySelector('.ex-t').textContent = Live.fmt(left);
   });
-  $('prison-log').innerHTML = html;
+}
+
+/* spectateurs connectés via le QR code */
+let viewers = 0;
+function setViewers(n) { viewers = n; $('viewers').textContent = n; $('viewers-big').textContent = n; }
+function announceViewers() {
+  if (!viewers) { showToast('Personne connecté pour le moment'); return; }
+  sendMsg(viewers + (viewers > 1 ? ' PERSONNES EN DIRECT !' : ' PERSONNE EN DIRECT !'));
+}
+function cycleTheme() {
+  const i = Live.THEMES.findIndex((t) => t.k === theme);
+  setTheme(Live.THEMES[(i + 1) % Live.THEMES.length].k);
+  showToast('Thème : ' + Live.THEMES.find((t) => t.k === theme).n);
 }
 
 /* ---------------- horloge ---------------- */
@@ -856,6 +979,7 @@ function generatePDF() {
 
 /* ---------------- init ---------------- */
 window.onload = () => {
+  initPanels();
   initSelects();
   if (pin) {
     tryLogin(pin).then((ok) => { if (ok) { $('login').style.display = 'none'; boot(); } else { $('pin-input').focus(); } }).catch(() => { $('pin-input').focus(); });

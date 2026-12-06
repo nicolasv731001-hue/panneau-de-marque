@@ -2,7 +2,7 @@
 
 | Page | Qui | Rôle |
 |------|-----|------|
-| `/` | Spectateurs (via le QR code) | Score, chrono, exclusions, historique en direct |
+| `/` | Spectateurs (via le QR code) | Score, chrono, exclusions avec décompte sous chaque équipe, en direct (s'adapte à tous les écrans, sans défilement) |
 | `/ecran` | Écran de projection | Grand tableau + QR code à scanner |
 | `/admin` | Animateur (code PIN) | Console de gestion du match |
 
@@ -11,6 +11,8 @@
 - **🎁 Animations** : un clic lance un effet vu en même temps par tous (35 effets : confettis, feux d'artifice, ballons, coeurs, pluie de ballons de sport, neige, flammes…) ou un message plein écran (« BRAVO ! », texte libre).
 - **🎨 Thèmes** : 9 ambiances (Nuit, Pelouse, Arena, Sunset, Néon, Noir & or, Feu, Glace, Jour), changeables en plein match.
 - **🔊 Sons** : ~90 sons au choix pour les 5 évènements (but, début, fin, temps mort, sanction), dont ~60 générés par le navigateur (aucun fichier à charger).
+- **👥 Spectateurs en direct** : le nombre de personnes connectées via le QR code s'affiche sur la console et sur la projection ; un clic sur « 📣 Annoncer » l'envoie à l'écran de tout le monde.
+- **Console tout sous la main** : choisir un joueur puis un bouton (but, carton, exclusion) = 2 clics ; animations et messages favoris directement sur la console.
 - **Logos** des équipes, rapport **PDF**, bouton **⏻** pour éteindre.
 
 ## Mise en ligne
