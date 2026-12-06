@@ -637,8 +637,27 @@
       }
       return wrap;
     }
+    function ovPollRes(state) {
+      const p = state.poll, wrap = mk('div', 'ov-pr');
+      wrap.appendChild(mk('div', 'ov-title', '📊 RÉSULTATS DU SONDAGE'));
+      wrap.appendChild(mk('div', 'ov-line', p.q));
+      const counts = votesNow && votesNow.id === p.id ? votesNow.counts : [];
+      const total = counts.reduce((x, v) => x + (v || 0), 0);
+      const rows = p.opts.map((o, i) => ({ o, n: counts[i] || 0 })).sort((a, b) => b.n - a.n);
+      const box = mk('div', 'pr-rows');
+      rows.forEach((r, i) => {
+        const pct = total ? Math.round(r.n * 100 / total) : 0;
+        const row = mk('div', 'pr-row' + (i === 0 && r.n > 0 ? ' win' : ''));
+        const bar = mk('i', 'pr-bar'); bar.style.width = pct + '%';
+        row.append(bar, mk('span', 'pr-t', (i === 0 && r.n > 0 ? '🏆 ' : '') + r.o), mk('b', 'pr-n', pct + '% · ' + r.n));
+        box.appendChild(row);
+      });
+      wrap.appendChild(box);
+      wrap.appendChild(mk('div', 'ov-line', total + ' vote' + (total > 1 ? 's' : '')));
+      return wrap;
+    }
     function showOv(kindName, state) {
-      const node = kindName === 'lineup' ? ovLineup(state) : kindName === 'table' ? ovTable(state) : ovSummary(state);
+      const node = kindName === 'lineup' ? ovLineup(state) : kindName === 'table' ? ovTable(state) : kindName === 'pollres' ? ovPollRes(state) : ovSummary(state);
       el.ovIn.textContent = ''; el.ovIn.appendChild(node); el.ov.classList.add('show');
     }
     function hideOv() { el.ov.classList.remove('show'); }
@@ -646,7 +665,7 @@
     /* ----- sondage ----- */
     function renderPoll(state) {
       const p = state.poll;
-      if (!p || state.finished || hiddenPoll === p.id) { el.poll.classList.remove('show'); el.poll.textContent = ''; delete el.poll.dataset.sig; return; }
+      if (!p || state.finished || p.results || hiddenPoll === p.id) { el.poll.classList.remove('show'); el.poll.textContent = ''; delete el.poll.dataset.sig; return; }
       const counts = votesNow && votesNow.id === p.id ? votesNow.counts : [];
       const total = counts.reduce((x, v) => x + (v || 0), 0);
       let voted = null; try { voted = localStorage.getItem('arena_vote_' + p.id); } catch (_) {}
@@ -791,8 +810,9 @@
       el.spons.style.display = items.length ? '' : 'none';
 
       // panneaux plein cadre
-      if (state.finished) { if (ovPersist !== 'summary') { ovPersist = 'summary'; ovTimed = null; } showOv('summary', state); }
-      else if (ovPersist === 'summary') { ovPersist = null; hideOv(); }
+      const want = state.finished ? 'summary' : (state.poll && state.poll.results ? 'pollres' : null);
+      if (want) { if (ovPersist !== want) { ovPersist = want; ovTimed = null; } showOv(want, state); }
+      else if (ovPersist) { ovPersist = null; hideOv(); }
       renderPoll(state);
 
       // évènement (toast + son éventuel sur l'écran de projection)
@@ -803,8 +823,8 @@
         lastEvt = evId;
         const ev = state.evt;
         if (ev.kind === 'lineup' || ev.kind === 'table') {
-          if (!state.finished) { ovTimed = { until: now() + (ev.ms || 12000) }; showOv(ev.kind, state); }
-        } else if (ev.kind === 'ovclose') { ovTimed = null; if (!state.finished) hideOv(); }
+          if (!ovPersist) { ovTimed = { until: now() + (ev.ms || 12000) }; showOv(ev.kind, state); }
+        } else if (ev.kind === 'ovclose') { ovTimed = null; if (!ovPersist) hideOv(); }
         else {
           if (ev.fx) FX.play(ev.fx);
           if (ev.big) celebrate(ev.big, ev.sub, ev.color, /^#[0-9a-fA-F]{6}$/.test(ev.textColor || '') ? ev.textColor : '');
@@ -845,7 +865,7 @@
         n.time.textContent = fmt(left);
       });
       // fin d'un panneau temporaire
-      if (ovTimed && t >= ovTimed.until) { ovTimed = null; if (!S.finished) hideOv(); }
+      if (ovTimed && t >= ovTimed.until) { ovTimed = null; if (!ovPersist) hideOv(); }
       // rotation des sponsors
       if (sponsItems.length) {
         const i = Math.floor(t / 4500) % sponsItems.length;

@@ -483,6 +483,7 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
           <button onclick="showLineup()">📋 Compos</button>
           <button onclick="showTable()">🏆 Classement</button>
           <button onclick="openPoll()">📊 Sondage</button>
+          <button onclick="S&&S.poll?(S.poll.results?pollHideResults():pollShowResults()):showToast('Aucun sondage')">🏆 Résultats</button>
           <button onclick="closeOv()">✖ Fermer le panneau</button>
           <button onclick="exportCSV()">⬇ CSV</button>
           <button onclick="printSheet()">🖨 Feuille de match</button>
@@ -552,6 +553,7 @@ kbd { background:var(--btn); border:1px solid var(--border); border-radius:6px; 
     <div class="cp-btns3" style="margin-top:6px"><button onclick="pollFill('h')">+ Joueurs domicile</button><button onclick="pollFill('a')">+ Joueurs extérieur</button><button onclick="pollFill('t')">Les 2 équipes</button></div>
     <div id="poll-live" class="poll-live"></div>
     <div class="cp-btns3" style="margin-top:10px"><button class="end" onclick="pollLaunch()">🚀 Lancer</button><button onclick="pollClose()">🔒 Clôturer le vote</button><button onclick="pollRemove()">🗑 Retirer</button></div>
+    <div class="cp-btns3" style="margin-top:6px;grid-template-columns:1fr 1fr"><button class="end" onclick="pollShowResults()">🏆 Afficher les résultats à tous</button><button onclick="pollHideResults()">↩ Masquer les résultats</button></div>
     <button onclick="closePoll()" class="btn" style="width:100%;padding:12px;background:#333;margin-top:10px">FERMER</button></div>
 </div>
 <!-- FIN DE MATCH -->

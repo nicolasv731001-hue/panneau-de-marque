@@ -148,3 +148,12 @@ button.pl-row { cursor: pointer; }
 .pl-row { padding: .4em .8em; }
 
 .ov-pos { font-style: normal; font-weight: 600; color: var(--muted); font-size: .65em; letter-spacing: .04em; text-transform: uppercase; }
+
+.ov-pr .ov-line { color: var(--text); font-size: clamp(1rem, min(3.4vw, 3.6dvh), 2rem); }
+.pr-rows { width: min(100%, 900px); flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: min(1.2dvh, 1.4vw); }
+.pr-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: .55em 1em; overflow: hidden; font-weight: 800; font-size: clamp(.9rem, min(3vw, 3.4dvh), 1.9rem); }
+.pr-row.win { border-color: var(--clock); }
+.pr-bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent) 50%, transparent); transition: width .8s; }
+.pr-row.win .pr-bar { background: color-mix(in srgb, var(--clock) 55%, transparent); }
+.pr-t, .pr-n { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-n { font-family: var(--font-num); }

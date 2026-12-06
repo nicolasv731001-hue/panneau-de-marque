@@ -350,6 +350,12 @@ function pollLaunch() {
   commit('msg', '📊 Sondage', '#4fd8ff', { big: '📊 VOTEZ !', sub: q });
   closePoll();
 }
+function pollShowResults() {
+  if (!S || !S.poll) { showToast("Lancez d'abord un sondage"); return; }
+  S.poll.open = false; S.poll.results = true;
+  commit('msg', '📊 Résultats', '#4fd8ff', { big: '📊 RÉSULTATS', sub: S.poll.q }); renderPollLive(); closePoll();
+}
+function pollHideResults() { if (S && S.poll) { S.poll.results = false; commit(); renderPollLive(); } }
 function pollClose() { if (S && S.poll) { S.poll.open = false; commit(); renderPollLive(); } }
 function pollRemove() { if (S) { S.poll = null; commit(); closePoll(); } }
 function renderPollLive() {
